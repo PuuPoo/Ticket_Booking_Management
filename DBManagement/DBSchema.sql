@@ -103,7 +103,8 @@ create table Showtime(
 create table Customer(
     customerID          int auto_increment primary key,
     customerName        varchar(255) not null,
-    email               varchar(255) not null unique
+    email               varchar(255) not null unique,
+    password            varchar(255) not null
 );
 
 

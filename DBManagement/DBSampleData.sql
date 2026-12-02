@@ -66,15 +66,15 @@ insert into Showtime (movieID, studioID, startTime, endTime) values
 
 
 -- Customer
-insert into Customer (customerName, email) values 
-    ('Alice Johnson',        'alice.johnson@gmail.com'),
-    ('Ben Carter',           'ben.carter@gmail.com'),
-    ('Chloe Nguyen',         'chloe.nguyen@gmail.com'),
-    ('Daniel Smith',         'daniel.smith@gmail.com'),
-    ('Emma Wilson',          'emma.wilson@gmail.com'),
-    ('Farid Rahman',         'farid.rahman@gmail.com'),
-    ('Grace Lee',            'grace.lee@gmail.com'),
-    ('Henry Brown',          'henry.brown@gmail.com');
+insert into Customer (customerName, email, password) values 
+    ('Alice Johnson',        'alice.johnson@gmail.com',     "$argon2id$v=19$m=65536,t=3,p=4$St0ElKuYou4/2wKWtMPrUg$FXCzEQuOKAy7DKaK/8xO7QOYGpLIbjsWHae8tZj1i2A"),
+    ('Ben Carter',           'ben.carter@gmail.com',        "$argon2id$v=19$m=65536,t=3,p=4$St0ElKuYou4/2wKWtMPrUg$FXCzEQuOKAy7DKaK/8xO7QOYGpLIbjsWHae8tZj1i2A"),
+    ('Chloe Nguyen',         'chloe.nguyen@gmail.com',      "$argon2id$v=19$m=65536,t=3,p=4$St0ElKuYou4/2wKWtMPrUg$FXCzEQuOKAy7DKaK/8xO7QOYGpLIbjsWHae8tZj1i2A"),
+    ('Daniel Smith',         'daniel.smith@gmail.com',      "$argon2id$v=19$m=65536,t=3,p=4$St0ElKuYou4/2wKWtMPrUg$FXCzEQuOKAy7DKaK/8xO7QOYGpLIbjsWHae8tZj1i2A"),
+    ('Emma Wilson',          'emma.wilson@gmail.com',       "$argon2id$v=19$m=65536,t=3,p=4$St0ElKuYou4/2wKWtMPrUg$FXCzEQuOKAy7DKaK/8xO7QOYGpLIbjsWHae8tZj1i2A"),
+    ('Farid Rahman',         'farid.rahman@gmail.com',      "$argon2id$v=19$m=65536,t=3,p=4$St0ElKuYou4/2wKWtMPrUg$FXCzEQuOKAy7DKaK/8xO7QOYGpLIbjsWHae8tZj1i2A"),
+    ('Grace Lee',            'grace.lee@gmail.com',         "$argon2id$v=19$m=65536,t=3,p=4$St0ElKuYou4/2wKWtMPrUg$FXCzEQuOKAy7DKaK/8xO7QOYGpLIbjsWHae8tZj1i2A"),
+    ('Henry Brown',          'henry.brown@gmail.com',       "$argon2id$v=19$m=65536,t=3,p=4$St0ElKuYou4/2wKWtMPrUg$FXCzEQuOKAy7DKaK/8xO7QOYGpLIbjsWHae8tZj1i2A");
 
 
 
