@@ -153,44 +153,6 @@
     <script>
     /* Shared by every page: mock data, helper functions, booking state */
 
-    /* ---------- Mock data (replace with your database / API later) ---------- */
-    const movies = [
-        { id: "echoes",   title: "Echoes of Tomorrow", genre: "Sci-Fi",     rating: 8.2, min: 132, showing: true,  color: "#1e3a5f", desc: "A lone scientist discovers a way to send messages to the past — but every change fractures the future in unexpected ways." },
-        { id: "iron",     title: "Iron Meridian",      genre: "Action",     rating: 7.6, min: 118, showing: true,  color: "#c2185b", desc: "A disgraced engineer must cross a collapsing city to stop a failing power grid." },
-        { id: "garden",   title: "The Last Garden",    genre: "Drama",      rating: 8.9, min: 126, showing: true,  color: "#4a5d6b", desc: "An aging craftsman tries to pass his workshop to a daughter who wants a different life." },
-        { id: "signal",   title: "Deep Signal",        genre: "Thriller",   rating: 7.8, min: 109, showing: true,  color: "#2d3b45", desc: "A network technician finds a hidden message buried in a city's data lines." },
-        { id: "starfall", title: "Starfall",           genre: "Animation",  rating: 8.4, min: 98,  showing: true,  color: "#5b2a86", desc: "Two siblings follow a falling star across the desert to bring it home." },
-        { id: "crown",    title: "Hollow Crown",       genre: "Historical", rating: 7.3, min: 141, showing: true,  color: "#3a6ea5", desc: "A young heir fights court rivals to keep a fragile kingdom together." },
-        { id: "nova",     title: "Nova Rift",          genre: "Sci-Fi",                min: 120, showing: false, color: "#000000", desc: "Two rival space archaeologists race to reach an anomaly that may rewrite the history of humanity." },
-        { id: "tide",     title: "Burning Tide",       genre: "Action",                min: 112, showing: false, color: "#7fa6c9", desc: "A coast guard crew faces the storm of the century to reach a stranded ship." },
-        { id: "lake",     title: "Whisper Lake",       genre: "Mystery",               min: 104, showing: false, color: "#4c8a3a", desc: "A quiet village is shaken when a stranger arrives with a decades-old secret." },
-    ];
-
-    const shows = [
-        { time: "10:00", type: "Standard", theatre: "CineMax Central", date: "2026-09-21", price: 75000 },
-        { time: "13:30", type: "IMAX",     theatre: "CineMax Central", date: "2026-09-21", price: 125000 },
-        { time: "19:00", type: "4DX",      theatre: "Galaxy Cineplex", date: "2026-09-21", price: 150000 },
-    ];
-
-    const theatres = [
-        { name: "CineMax Central",      addr: "Jl. Sudirman No.12, Jakarta",      screens: 6, tags: ["Parking", "Food Court", "IMAX"] },
-        { name: "Galaxy Cineplex",      addr: "Mall Kelapa Gading Lt.3, Jakarta", screens: 4, tags: ["Parking", "Arcade", "4DX"] },
-        { name: "StarPlex Alam Sutera", addr: "Alam Sutera, Tangerang",           screens: 5, tags: ["Valet", "VIP Lounge", "IMAX", "4DX"] },
-    ];
-
-    const foods = [
-        ["Snacks", [["Regular Popcorn", 35000], ["Large Popcorn", 50000], ["Nachos & Cheese", 45000]]],
-        ["Drinks", [["Regular Drink", 30000], ["Large Drink", 40000]]],
-        ["Combos", [["Combo (Large Popcorn + 2 Drinks)", 110000]]],
-    ];
-
-    const methods = {
-        "E-Wallet": ["GoPay", "OVO", "DANA"],
-        "Bank Transfer (VA)": ["BCA", "Mandiri", "BNI"],
-        "Card": ["Credit Card", "Debit Card"],
-        "Other": ["QRIS"],
-    };
-
     const demoTickets = [
         { title: "Echoes of Tomorrow", when: "2026-09-21 · 10:00", seats: "C-5, C-6", ref: "CXDEMO1", total: 295000, pay: "GoPay" },
         { title: "The Last Garden",    when: "2026-09-21 · 14:00", seats: "E-3",      ref: "CXDEMO2", total: 75000,  pay: "OVO" },

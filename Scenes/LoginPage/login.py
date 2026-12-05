@@ -129,7 +129,6 @@ def openLoginPage(app: FastAPI, connection: DBFunctions):
         #Closes the cursor
         finally:
             cursor.close()
-            connection.close()
 
 
 
@@ -211,7 +210,6 @@ def openLoginPage(app: FastAPI, connection: DBFunctions):
         #Closes the cursor
         finally:
             cursor.close()
-            connection.close()
 
 
 

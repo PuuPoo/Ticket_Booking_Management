@@ -187,36 +187,6 @@
       { id: "lake",     title: "Whisper Lake",       genre: "Mystery",               min: 104, showing: false, color: "#4c8a3a", desc: "A quiet village is shaken when a stranger arrives with a decades-old secret." },
     ];
 
-    const shows = [
-      { time: "10:00", type: "Standard", theatre: "CineMax Central", date: "2026-09-21", price: 75000 },
-      { time: "13:30", type: "IMAX",     theatre: "CineMax Central", date: "2026-09-21", price: 125000 },
-      { time: "19:00", type: "4DX",      theatre: "Galaxy Cineplex", date: "2026-09-21", price: 150000 },
-    ];
-
-    const theatres = [
-      { name: "CineMax Central",      addr: "Jl. Sudirman No.12, Jakarta",      screens: 6, tags: ["Parking", "Food Court", "IMAX"] },
-      { name: "Galaxy Cineplex",      addr: "Mall Kelapa Gading Lt.3, Jakarta", screens: 4, tags: ["Parking", "Arcade", "4DX"] },
-      { name: "StarPlex Alam Sutera", addr: "Alam Sutera, Tangerang",           screens: 5, tags: ["Valet", "VIP Lounge", "IMAX", "4DX"] },
-    ];
-
-    const foods = [
-      ["Snacks", [["Regular Popcorn", 35000], ["Large Popcorn", 50000], ["Nachos & Cheese", 45000]]],
-      ["Drinks", [["Regular Drink", 30000], ["Large Drink", 40000]]],
-      ["Combos", [["Combo (Large Popcorn + 2 Drinks)", 110000]]],
-    ];
-
-    const methods = {
-      "E-Wallet": ["GoPay", "OVO", "DANA"],
-      "Bank Transfer (VA)": ["BCA", "Mandiri", "BNI"],
-      "Card": ["Credit Card", "Debit Card"],
-      "Other": ["QRIS"],
-    };
-
-    const demoTickets = [
-      { title: "Echoes of Tomorrow", when: "2026-09-21 · 10:00", seats: "C-5, C-6", ref: "CXDEMO1", total: 295000, pay: "GoPay" },
-      { title: "The Last Garden",    when: "2026-09-21 · 14:00", seats: "E-3",      ref: "CXDEMO2", total: 75000,  pay: "OVO" },
-    ];
-
     /* ---------- Helpers ---------- */
     const $ = (sel) => document.querySelector(sel);
     const rp = (n) => "Rp " + n.toLocaleString("id-ID");

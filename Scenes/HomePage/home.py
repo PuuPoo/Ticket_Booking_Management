@@ -1,14 +1,13 @@
-from fastapi import FastAPI, Form, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-
-import pymysql.cursors
-
+from DBManagement import DBFunctions
 
 
-def openHomePage(app: FastAPI):
+
+def openHomePage(app: FastAPI, connection: DBFunctions):
 
 
     #Exposes/Shows the files under the directory

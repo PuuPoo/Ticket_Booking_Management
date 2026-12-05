@@ -14,17 +14,20 @@ app = FastAPI()
 
 connection = DBFunctions.getConnection()
 
+
+
+#Creates the path to the Login page
 openLoginPage(app, connection)
 
 
 #Creates the path to the home page
-openHomePage(app)
+openHomePage(app, connection)
 
 #Creates the path to the Ticket page
-openTicketsPage(app)
+openTicketsPage(app, connection)
 
 #Creates the path to the Theatre page
-openTheatresPage(app)
+openTheatresPage(app, connection)
 
 
 

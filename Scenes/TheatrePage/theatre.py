@@ -1,11 +1,16 @@
-from fastapi import FastAPI, Request
+from datetime import timedelta
+from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+import pymysql.cursors
+
+
+from DBManagement import DBFunctions
 
 
 
-def openTheatresPage(app: FastAPI):
+def openTheatresPage(app: FastAPI, connection: DBFunctions):
 
 
     #Exposes/Shows the files under the directory
@@ -17,10 +22,55 @@ def openTheatresPage(app: FastAPI):
     theatresTemplate = Jinja2Templates(directory ="Scenes/TheatrePage/Template" )
 
 
+
+
+
+
+    def formatTime(time):
+        total_seconds = int(time.total_seconds())
+        hours = total_seconds // 3600
+        minutes = (total_seconds % 3600) // 60
+        return f"{hours:02d}:{minutes:02d}"
+
+
 #---------------------------------------------------------------------------------------------------------------------------------------------------------
 
     @app.get("/theatres", response_class = HTMLResponse)
     def getTheatrePage(request: Request):
         return theatresTemplate.TemplateResponse(request = request, name = "TheatrePage.html")
+
+
+
+
+
+    @app.get("/api/theatres")
+    def get_theatres():
+
+        cursor = connection.cursor(pymysql.cursors.DictCursor)
+
+        try:
+            cursor.execute(
+                """
+                select theatreName, address, openTime, closeTime 
+                from theatre
+                """
+            )
+
+            theatres = cursor.fetchall()
+
+            return[
+                {
+                    "theatreName": theatre["theatreName"],
+                    "address": theatre["address"],
+                    "openTime": formatTime(theatre["openTime"]),
+                    "closeTime": formatTime(theatre["closeTime"])
+                }
+                for theatre in theatres
+            ]
+
+
+        
+        except Exception as e:
+            raise HTTPException(status_code = 500, detail = str(e))
 
 

@@ -3,9 +3,9 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+from DBManagement import DBFunctions
 
-
-def openTicketsPage(app: FastAPI):
+def openTicketsPage(app: FastAPI, connection: DBFunctions):
 
 
     #Exposes/Shows the files under the directory
