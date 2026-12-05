@@ -3,6 +3,8 @@ import uvicorn
 
 from DBManagement import DBFunctions
 from Scenes.LoginPage.login import openLoginPage
+from Scenes.HomePage.home import openHomePage
+from Scenes.TicketsPage.ticket import openTicketsPage
 
 
 
@@ -12,6 +14,13 @@ app = FastAPI()
 connection = DBFunctions.getConnection()
 
 openLoginPage(app, connection)
+
+
+#Creates the path to the home page
+openHomePage(app)
+
+#Creates the path to the Ticket page
+openTicketsPage(app)
 
 
 if __name__ == "__main__":

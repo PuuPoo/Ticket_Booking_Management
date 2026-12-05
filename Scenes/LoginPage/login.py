@@ -8,7 +8,6 @@ from pwdlib import PasswordHash
 import pymysql.cursors
 from DBManagement import DBFunctions
 
-from ..HomePage.home import openHomePage
 
 
 
@@ -18,9 +17,6 @@ def openLoginPage(app: FastAPI, connection: DBFunctions):
 
     #Creates the password hasher for the signup
     passwordHash = PasswordHash.recommended()
-
-    #Creates the path to the home page
-    openHomePage(app)
 
 
 
