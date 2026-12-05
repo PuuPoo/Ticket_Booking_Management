@@ -5,6 +5,7 @@ from DBManagement import DBFunctions
 from Scenes.LoginPage.login import openLoginPage
 from Scenes.HomePage.home import openHomePage
 from Scenes.TicketsPage.ticket import openTicketsPage
+from Scenes.TheatrePage.theatre import openTheatresPage
 
 
 
@@ -21,6 +22,10 @@ openHomePage(app)
 
 #Creates the path to the Ticket page
 openTicketsPage(app)
+
+#Creates the path to the Theatre page
+openTheatresPage(app)
+
 
 
 if __name__ == "__main__":
