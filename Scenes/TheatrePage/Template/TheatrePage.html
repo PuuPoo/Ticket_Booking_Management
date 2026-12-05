@@ -200,7 +200,7 @@
             container.innerHTML = list.map((t) => `
                 <div class="box theatre">
                     <h3>${t.theatreName}</h3>
-                    <p class="meta">${t.address}<br>${t.openTime} - ${t.closeTime}</p>
+                    <p class="meta">${t.address}<br>Total Studios: ${t.totalStudio}<br> Operational Hours: ${t.openTime} - ${t.closeTime}</p>
                     ${Array.isArray(t.tags) && t.tags.length
                         ? `<div class="tags">${t.tags.map((x) => `<span>${x}</span>`).join("")}</div>`
                         : ""}

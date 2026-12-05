@@ -51,8 +51,10 @@ def openTheatresPage(app: FastAPI, connection: DBFunctions):
         try:
             cursor.execute(
                 """
-                select theatreName, address, openTime, closeTime 
-                from theatre
+                select t.theatreName, t.address, t.openTime, t.closeTime, count(s.studioID) as totalStudio
+                from theatre t 
+                left join studio s on t.theatreID = s.theatreID
+                group by t.theatreID, t.theatreName, t.address, t.openTime, t.closeTime
                 """
             )
 
@@ -63,7 +65,8 @@ def openTheatresPage(app: FastAPI, connection: DBFunctions):
                     "theatreName": theatre["theatreName"],
                     "address": theatre["address"],
                     "openTime": formatTime(theatre["openTime"]),
-                    "closeTime": formatTime(theatre["closeTime"])
+                    "closeTime": formatTime(theatre["closeTime"]),
+                    "totalStudio":theatre["totalStudio"]
                 }
                 for theatre in theatres
             ]
