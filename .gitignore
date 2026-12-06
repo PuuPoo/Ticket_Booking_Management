@@ -1,0 +1,8 @@
+# Environment secrets
+DBManagement/.env
+
+# Python / cache
+__pycache__/
+*.py[cod]
+.venv/
+venv/
