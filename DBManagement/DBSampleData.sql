@@ -39,13 +39,26 @@ insert into Studio (theatreID, screenTypeID, seatCapacity) values
 
 
 
-insert into Movie (title, genre, duration, rating, basePrice) values
-    ('Parasite',      'Thriller',        '02:12:00',     'R',        6.00),
-    ('Forrest Gump',  'Drama',           '02:22:00',     'PG-13',    7.50),
-    ('Interstellar',  'Sci-Fi',          '02:49:00',     'PG-13',    8.00),
-    ('Home Alone',    'Comedy',          '01:43:00',     'PG',       7.50),
-    ('Get Out',       'Horror',          '01:44:00',     'R',        6.50),
-    ('Toy Story',     'Animation',       '01:21:00',     'G',        8.50);
+insert into Movie (title, genre, duration, rating, basePrice, showing) values
+    ('Parasite',                 'Thriller',        '02:12:00',     'R',        6.00,      True),
+    ('Forrest Gump',             'Drama',           '02:22:00',     'PG-13',    7.50,      True),
+    ('Interstellar',             'Sci-Fi',          '02:49:00',     'PG-13',    8.00,      True),
+    ('Home Alone',               'Comedy',          '01:43:00',     'PG',       7.50,      True),
+    ('Get Out',                  'Horror',          '01:44:00',     'R',        6.50,      True),
+    ('Toy Story',                'Animation',       '01:21:00',     'G',        8.50,      True),
+    ('Dune: Part Two',           'Sci-Fi',          '02:46:00',     'PG-13',    9.00,      True),
+    ('The Dark Knight',          'Action',          '02:32:00',     'PG-13',    8.00,      True),
+    ('Spirited Away',            'Animation',       '02:05:00',     'PG',       7.50,      True),
+    ('Oppenheimer',              'Biography',       '03:00:00',     'R',        9.00,      True),
+    ('La La Land',               'Romance',         '02:08:00',     'PG-13',    7.00,      True),
+    ('Knives Out',               'Mystery',         '02:10:00',     'PG-13',    7.50,      True),
+
+    ('Dune: Part Three',         'Sci-Fi',          '02:40:00',     'PG-13',    9.50,      False),
+    ('The Batman: Part II',      'Action',          '02:35:00',     'PG-13',    9.00,      False),
+    ('Spider-Man: Beyond the Spider-Verse', 'Animation', '02:20:00','PG',       8.50,      False),
+    ('Shrek 5',                  'Comedy',          '01:38:00',     'PG',       8.00,      False),
+    ('Avengers: Secret Wars',    'Action',          '02:45:00',     'PG-13',    9.50,      False),
+    ('Frozen III',               'Animation',       '01:48:00',     'PG',       8.50,      False);
 
 
 

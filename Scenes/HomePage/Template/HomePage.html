@@ -172,61 +172,21 @@
   </div>
 
   <script>
-    /* Shared by every page: mock data, helper functions, booking state */
-
-    /* ---------- Mock data (replace with your database / API later) ---------- */
-    const movies = [
-      { id: "echoes",   title: "Echoes of Tomorrow", genre: "Sci-Fi",     rating: 8.2, min: 132, showing: true,  color: "#1e3a5f", desc: "A lone scientist discovers a way to send messages to the past — but every change fractures the future in unexpected ways." },
-      { id: "iron",     title: "Iron Meridian",      genre: "Action",     rating: 7.6, min: 118, showing: true,  color: "#c2185b", desc: "A disgraced engineer must cross a collapsing city to stop a failing power grid." },
-      { id: "garden",   title: "The Last Garden",    genre: "Drama",      rating: 8.9, min: 126, showing: true,  color: "#4a5d6b", desc: "An aging craftsman tries to pass his workshop to a daughter who wants a different life." },
-      { id: "signal",   title: "Deep Signal",        genre: "Thriller",   rating: 7.8, min: 109, showing: true,  color: "#2d3b45", desc: "A network technician finds a hidden message buried in a city's data lines." },
-      { id: "starfall", title: "Starfall",           genre: "Animation",  rating: 8.4, min: 98,  showing: true,  color: "#5b2a86", desc: "Two siblings follow a falling star across the desert to bring it home." },
-      { id: "crown",    title: "Hollow Crown",       genre: "Historical", rating: 7.3, min: 141, showing: true,  color: "#3a6ea5", desc: "A young heir fights court rivals to keep a fragile kingdom together." },
-      { id: "nova",     title: "Nova Rift",          genre: "Sci-Fi",                min: 120, showing: false, color: "#000000", desc: "Two rival space archaeologists race to reach an anomaly that may rewrite the history of humanity." },
-      { id: "tide",     title: "Burning Tide",       genre: "Action",                min: 112, showing: false, color: "#7fa6c9", desc: "A coast guard crew faces the storm of the century to reach a stranded ship." },
-      { id: "lake",     title: "Whisper Lake",       genre: "Mystery",               min: 104, showing: false, color: "#4c8a3a", desc: "A quiet village is shaken when a stranger arrives with a decades-old secret." },
-    ];
-
-    /* ---------- Helpers ---------- */
     const $ = (sel) => document.querySelector(sel);
-    const rp = (n) => "Rp " + n.toLocaleString("id-ID");
+    const palette = ["#1e3a5f", "#c2185b", "#4a5d6b", "#2d3b45", "#5b2a86", "#3a6ea5"];
+    const bg = (m) => `linear-gradient(135deg, ${m.color || "#1e3a5f"}, #0f0f0f)`;
 
-    // Gradient fallback since external assets/ directory was removed
-    const bg = (m) => `linear-gradient(135deg, ${m.color}, #0f0f0f)`;
-
-    const barcode = (ref) => {
-      let x = 0, bars = "";
-      for (let i = 0; i < 64; i++) {
-        const w = 1 + ((ref.charCodeAt(i % ref.length) * (i + 7)) % 3);
-        if (i % 2 === 0) bars += `<rect x="${x}" width="${w}" height="52"/>`;
-        x += w;
-      }
-      return `<svg class="barcode" viewBox="0 0 ${x} 52" preserveAspectRatio="none" width="268" height="52" fill="#e8e8e8">${bars}</svg><p class="code">${ref}</p>`;
-    };
-
-    /* ---------- Current booking (kept in sessionStorage between pages) ---------- */
-    const getBooking = () => JSON.parse(sessionStorage.getItem("cinevi-booking") || "{}");
-    const saveBooking = (b) => sessionStorage.setItem("cinevi-booking", JSON.stringify(b));
-
-    const ticketPrice = (b) => b.seats.length * b.show.price;
-    const foodPrice = (b) => foods.flatMap(([, list]) => list).reduce((sum, [n, p]) => sum + p * (b.food[n] || 0), 0);
-    const total = (b) => ticketPrice(b) + foodPrice(b);
-
-    /* ---------- Purchased tickets (kept in localStorage) ---------- */
-    const getTickets = () => JSON.parse(localStorage.getItem("cinevi-tickets") || "null") || demoTickets;
-    const saveTickets = (list) => localStorage.setItem("cinevi-tickets", JSON.stringify(list));
-
-    /* ---------- Shared button handlers ---------- */
     $("#logout")?.addEventListener("click", () => {
       sessionStorage.clear();
     });
 
-    /* Home page: banner + movie lists */
+    
+    let movies = [];
+    let now = [];
     let hero = 0;
-    const now = movies.filter((m) => m.showing);
 
     const card = (m) => `
-      <a class="card" href="movie.html?id=${m.id}">
+      <a class="card" href="movie.html?title=${encodeURIComponent(m.title)}">
         <div class="card__img" style="background-image:${bg(m)}"></div>
         <div class="card__body">
           <div class="card__title">${m.title}</div>
@@ -235,12 +195,15 @@
       </a>`;
 
     function renderHero() {
+      if (!now.length) return;
       const m = now[hero];
       $("#hero").style.backgroundImage = bg(m);
       $("#hero-genre").textContent = m.genre;
       $("#hero-title").textContent = m.title;
-      $("#hero-book").href = "movie.html?id=" + m.id;
-      $("#hero-dots").innerHTML = now.map((_, i) => `<i data-i="${i}" class="${i === hero ? "is-on" : ""}"></i>`).join("");
+      $("#hero-book").href = "movie.html?title=" + encodeURIComponent(m.title);
+      $("#hero-dots").innerHTML = now
+        .map((_, i) => `<i data-i="${i}" class="${i === hero ? "is-on" : ""}"></i>`)
+        .join("");
     }
 
     $("#hero-dots").addEventListener("click", (e) => {
@@ -250,9 +213,26 @@
       }
     });
 
-    $("#now-grid").innerHTML = now.map(card).join("");
-    $("#soon-grid").innerHTML = movies.filter((m) => !m.showing).map(card).join("");
-    renderHero();
+    async function loadMovies() {
+      const res = await fetch("/api/movies");
+      if (!res.ok) return;
+      const data = await res.json();
+
+      movies = data.map((m, idx) => ({
+        ...m,
+        showing: Boolean(m.showing),
+        color: m.color || palette[idx % palette.length],
+      }));
+
+      now = movies.filter((m) => m.showing);
+      hero = 0;
+
+      $("#now-grid").innerHTML = now.map(card).join("");
+      $("#soon-grid").innerHTML = movies.filter((m) => !m.showing).map(card).join("");
+      renderHero();
+    }
+
+    loadMovies();
   </script>
 </body>
 </html>

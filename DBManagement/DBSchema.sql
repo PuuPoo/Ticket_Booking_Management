@@ -64,7 +64,8 @@ create table Movie(
     genre               varchar(100) not null,
     duration            time not null,
     rating              varchar(20) not null,
-    basePrice           decimal(8, 2) not null
+    basePrice           decimal(8, 2) not null,
+    showing             boolean not null
 );
 
 
