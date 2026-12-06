@@ -31,12 +31,15 @@ def openHomePage(app: FastAPI, connection: DBFunctions):
 
     @app.get("/home", response_class = HTMLResponse)
     def getHomePage(request: Request):
+        
         return homeTemplate.TemplateResponse(request = request, name = "HomePage.html")
 
 
 
 
 #----------------------------------------------------------------------------------------------------------------------------------------------------
+
+
 
     @app.get("/api/movies")
     def get_theatres():
@@ -75,3 +78,36 @@ def openHomePage(app: FastAPI, connection: DBFunctions):
             cursor.close()
 
 
+#----------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+    @app.get("/api/home")
+    def loginInformation(request: Request):
+        userEmail = request.session.get("user_email")
+        cursor = connection.cursor(pymysql.cursors.DictCursor)
+
+        try:
+            cursor.execute(
+                """
+                select customerName
+                from customer
+                where email = %s 
+                """,
+                (userEmail,)
+            )
+            username = cursor.fetchone()
+            name = username["customerName"]
+
+            return [
+                {
+                    "customerName": name,
+                    "customerInitial": name[0].upper()
+                }
+                ]
+
+        except pymysql.Error as err:
+            raise HTTPException(status_code = 500, detail = str(err))
+
+        
+        finally:
+            cursor.close()

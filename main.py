@@ -6,6 +6,11 @@ from Scenes.LoginPage.login import openLoginPage
 from Scenes.HomePage.home import openHomePage
 from Scenes.TicketsPage.ticket import openTicketsPage
 from Scenes.TheatrePage.theatre import openTheatresPage
+from starlette.middleware.sessions import SessionMiddleware
+
+
+
+
 
 
 
@@ -14,7 +19,7 @@ app = FastAPI()
 
 connection = DBFunctions.getConnection()
 
-
+app.add_middleware(SessionMiddleware, secret_key = "key")
 
 #Creates the path to the Login page
 openLoginPage(app, connection)
@@ -33,4 +38,3 @@ openTheatresPage(app, connection)
 
 if __name__ == "__main__":
     uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)
-

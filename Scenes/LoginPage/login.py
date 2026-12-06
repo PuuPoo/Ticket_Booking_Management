@@ -76,7 +76,7 @@ def openLoginPage(app: FastAPI, connection: DBFunctions):
 
 
     #Extracts required email and password strings from form data
-    def handle_login(email: str = Form(...), password: str = Form(...)):
+    def handle_login(request: Request, email: str = Form(...), password: str = Form(...)):
 
         connection = DBFunctions.getConnection()
         cursor = connection.cursor(pymysql.cursors.DictCursor)
@@ -113,7 +113,8 @@ def openLoginPage(app: FastAPI, connection: DBFunctions):
 
 
             #Goes to the home page if the response was a success
-            return RedirectResponse(url = "/home", status_code = 303)
+            request.session["user_email"] = dbEmail
+            return RedirectResponse(url="/home", status_code=303)
 
 
 
