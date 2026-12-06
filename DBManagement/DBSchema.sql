@@ -65,7 +65,9 @@ create table Movie(
     duration            time not null,
     rating              varchar(20) not null,
     basePrice           decimal(8, 2) not null,
-    showing             boolean not null
+    showing             boolean not null,
+    posterPath          varchar(256) not null,
+    bannerPath          varchar(256)
 );
 
 

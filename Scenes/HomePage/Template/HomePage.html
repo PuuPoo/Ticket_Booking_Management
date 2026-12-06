@@ -84,10 +84,7 @@
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
     /* ---------- Banner ---------- */
-    .banner {
-      position: relative; display: flex; align-items: flex-end; height: 190px;
-      background-size: cover; background-position: center;
-    }
+    .banner { position: relative; display: flex; align-items: flex-end; width: 100%; aspect-ratio: 16 / 9; background-size: cover; background-position: center; }
     .banner::before { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(15, 15, 15, 0.85), transparent 70%); }
     .banner--detail::before { display: none; }
     .banner__info { position: relative; padding: 16px 20px; }
@@ -130,13 +127,10 @@
     /* Home page */
 
     /* ---------- Movie cards ---------- */
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-    .soon { display: flex; gap: 10px; }
-    .card { display: block; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); transition: border-color 0.2s; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+    .card { display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); transition: border-color 0.2s; }
     .card:hover { border-color: var(--accent); }
-    .card__img { height: 100px; background-size: cover; background-position: center; }
-    .soon .card { width: 100px; }
-    .soon .card__img { height: 130px; }
+    .card__img { width: 100%; aspect-ratio: 2 / 3; background-size: cover; background-position: center; }
     .card__body { padding: 8px 10px; }
     .card__title { font-size: 0.75rem; font-weight: 500; }
     .card small { font-size: 0.6875rem; color: var(--muted); }
@@ -166,7 +160,7 @@
         <h3 class="label">Now showing</h3>
         <div class="grid" id="now-grid"></div>
         <h3 class="label">Coming soon</h3>
-        <div class="soon" id="soon-grid"></div>
+        <div class="grid" id="soon-grid"></div>
       </div>
     </main>
   </div>
@@ -174,20 +168,28 @@
   <script>
     const $ = (sel) => document.querySelector(sel);
     const palette = ["#1e3a5f", "#c2185b", "#4a5d6b", "#2d3b45", "#5b2a86", "#3a6ea5"];
-    const bg = (m) => `linear-gradient(135deg, ${m.color || "#1e3a5f"}, #0f0f0f)`;
+
+    const posterBg = (m) =>
+    m.posterPath
+    ? `url('${m.posterPath}')`
+    : `linear-gradient(135deg, ${m.color || "#1e3a5f"}, #0f0f0f)`;
+
+    const bannerBg = (m) =>
+    m.bannerPath
+    ? `url('${m.bannerPath}')`
+    : `linear-gradient(135deg, ${m.color || "#1e3a5f"}, #0f0f0f)`;
 
     $("#logout")?.addEventListener("click", () => {
       sessionStorage.clear();
     });
 
-    
     let movies = [];
     let now = [];
     let hero = 0;
 
     const card = (m) => `
       <a class="card" href="movie.html?title=${encodeURIComponent(m.title)}">
-        <div class="card__img" style="background-image:${bg(m)}"></div>
+        <div class="card__img" style="background-image:${posterBg(m)}"></div>
         <div class="card__body">
           <div class="card__title">${m.title}</div>
           <small>${m.genre}${m.rating ? " · ★ " + m.rating : ""}</small>
@@ -197,7 +199,7 @@
     function renderHero() {
       if (!now.length) return;
       const m = now[hero];
-      $("#hero").style.backgroundImage = bg(m);
+      $("#hero").style.backgroundImage = bannerBg(m);
       $("#hero-genre").textContent = m.genre;
       $("#hero-title").textContent = m.title;
       $("#hero-book").href = "movie.html?title=" + encodeURIComponent(m.title);

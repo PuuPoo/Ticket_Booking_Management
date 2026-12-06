@@ -14,6 +14,11 @@ def openHomePage(app: FastAPI, connection: DBFunctions):
     #Exposes/Shows the files under the directory
     app.mount("/static/home", StaticFiles(directory = "Scenes/HomePage/Template"), name = "staticHome")
 
+    app.mount("/static/moviePosters", StaticFiles(directory = "MovieAssets/Posters"), name = "staticMoviePosters")
+
+    app.mount("/static/movieBanners", StaticFiles(directory = "MovieAssets/Banners"), name = "staticMovieBanners")
+
+
 
 
     #Uses Jinja to find the html file in the directory
@@ -41,7 +46,7 @@ def openHomePage(app: FastAPI, connection: DBFunctions):
         try:
             cursor.execute(
                 """
-                select title, genre, rating, showing
+                select title, genre, rating, showing, posterPath, bannerPath
                 from movie 
                 """
             )
@@ -54,6 +59,8 @@ def openHomePage(app: FastAPI, connection: DBFunctions):
                     "genre": movie["genre"],
                     "rating": movie["rating"],
                     "showing": movie["showing"],
+                    "posterPath": movie["posterPath"],
+                    "bannerPath": movie["bannerPath"]
                 }
                 for movie in movies
             ]

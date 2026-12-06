@@ -39,27 +39,25 @@ insert into Studio (theatreID, screenTypeID, seatCapacity) values
 
 
 
-insert into Movie (title, genre, duration, rating, basePrice, showing) values
-    ('Parasite',                 'Thriller',        '02:12:00',     'R',        6.00,      True),
-    ('Forrest Gump',             'Drama',           '02:22:00',     'PG-13',    7.50,      True),
-    ('Interstellar',             'Sci-Fi',          '02:49:00',     'PG-13',    8.00,      True),
-    ('Home Alone',               'Comedy',          '01:43:00',     'PG',       7.50,      True),
-    ('Get Out',                  'Horror',          '01:44:00',     'R',        6.50,      True),
-    ('Toy Story',                'Animation',       '01:21:00',     'G',        8.50,      True),
-    ('Dune: Part Two',           'Sci-Fi',          '02:46:00',     'PG-13',    9.00,      True),
-    ('The Dark Knight',          'Action',          '02:32:00',     'PG-13',    8.00,      True),
-    ('Spirited Away',            'Animation',       '02:05:00',     'PG',       7.50,      True),
-    ('Oppenheimer',              'Biography',       '03:00:00',     'R',        9.00,      True),
-    ('La La Land',               'Romance',         '02:08:00',     'PG-13',    7.00,      True),
-    ('Knives Out',               'Mystery',         '02:10:00',     'PG-13',    7.50,      True),
+insert into Movie (title, genre, duration, rating, basePrice, showing, posterPath, bannerPath) values
+    ('Parasite',                           'Thriller',   '02:12:00', 'R',     6.00, True,  '/static/moviePosters/ParasitePoster.webp',      '/static/movieBanners/ParasiteBanner.webp'),
+    ('Forrest Gump',                       'Drama',      '02:22:00', 'PG-13', 7.50, True,  '/static/moviePosters/ForestGumpPoster.webp',    '/static/movieBanners/ForestGumpBanner.webp'),
+    ('Interstellar',                       'Sci-Fi',     '02:49:00', 'PG-13', 8.00, True,  '/static/moviePosters/InterstellarPoster.webp',  '/static/movieBanners/InterstellarBanner.webp'),
+    ('Home Alone',                         'Comedy',     '01:43:00', 'PG',    7.50, True,  '/static/moviePosters/HomeAlonePoster.webp',     '/static/movieBanners/HomeAloneBanner.webp'),
+    ('Get Out',                            'Horror',     '01:44:00', 'R',     6.50, True,  '/static/moviePosters/GetOutPoster.webp',        '/static/movieBanners/GetOutBanner.webp'),
+    ('Toy Story',                          'Animation',  '01:21:00', 'G',     8.50, True,  '/static/moviePosters/ToyStoryPoster.webp',      '/static/movieBanners/ToyStoryBanner.webp'),
+    ('Dune: Part Two',                     'Sci-Fi',     '02:46:00', 'PG-13', 9.00, True,  '/static/moviePosters/Dune2Poster.webp',       '/static/movieBanners/Dune2Banner.webp'),
+    ('The Dark Knight',                    'Action',     '02:32:00', 'PG-13', 8.00, True,  '/static/moviePosters/TheDarkKnightPoster.webp', '/static/movieBanners/TheDarkKnightBanner.webp'),
+    ('Spirited Away',                      'Animation',  '02:05:00', 'PG',    7.50, True,  '/static/moviePosters/SpiritedAwayPoster.webp',  '/static/movieBanners/SpiritedAwayBanner.webp'),
+    ('Oppenheimer',                        'Biography',  '03:00:00', 'R',     9.00, True,  '/static/moviePosters/OppenheimerPoster.webp',   '/static/movieBanners/OppenheimerBanner.webp'),
+    ('La La Land',                         'Romance',    '02:08:00', 'PG-13', 7.00, True,  '/static/moviePosters/LaLaLandPoster.webp',      '/static/movieBanners/LaLaLandBanner.webp'),
+    ('Knives Out',                         'Mystery',    '02:10:00', 'PG-13', 7.50, True,  '/static/moviePosters/KnivesOutPoster.webp',     '/static/movieBanners/KnivesOutBanner.webp'),
 
-    ('Dune: Part Three',         'Sci-Fi',          '02:40:00',     'PG-13',    9.50,      False),
-    ('The Batman: Part II',      'Action',          '02:35:00',     'PG-13',    9.00,      False),
-    ('Spider-Man: Beyond the Spider-Verse', 'Animation', '02:20:00','PG',       8.50,      False),
-    ('Shrek 5',                  'Comedy',          '01:38:00',     'PG',       8.00,      False),
-    ('Avengers: Secret Wars',    'Action',          '02:45:00',     'PG-13',    9.50,      False),
-    ('Frozen III',               'Animation',       '01:48:00',     'PG',       8.50,      False);
-
+    ('Dune: Part Three',                   'Sci-Fi',     '02:40:00', 'PG-13', 9.50, False, '/static/moviePosters/Dune3Poster.webp',       NULL),
+    ('The Batman: Part II',                'Action',     '02:35:00', 'PG-13', 9.00, False, '/static/moviePosters/Batman2Poster.webp',       NULL),
+    ('Spider-Man: Beyond the Spider-Verse', 'Animation', '02:20:00', 'PG',    8.50, False, '/static/moviePosters/SpidermanPoster.webp',     NULL),
+    ('Shrek 5',                            'Comedy',     '01:38:00', 'PG',    8.00, False, '/static/moviePosters/Shrek5Poster.webp',        NULL),
+    ('Avengers: Secret Wars',              'Action',     '02:45:00', 'PG-13', 9.50, False, '/static/moviePosters/AvengersSWPoster.webp',    NULL);
 
 
 
