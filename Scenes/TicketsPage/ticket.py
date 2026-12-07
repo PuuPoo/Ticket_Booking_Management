@@ -1,7 +1,8 @@
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+import pymysql.cursors
 
 from DBManagement import DBFunctions
 
@@ -23,4 +24,7 @@ def openTicketsPage(app: FastAPI, connection: DBFunctions):
     def getTicketsPage(request: Request):
         return ticketsTemplate.TemplateResponse(request = request, name = "TicketPage.html")
 
+    
+
+#---------------------------------------------------------------------------------------------------------------------------------------------------------
 

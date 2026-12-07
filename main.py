@@ -1,12 +1,14 @@
 from fastapi import FastAPI
 import uvicorn
+from starlette.middleware.sessions import SessionMiddleware
+
 
 from DBManagement import DBFunctions
 from Scenes.LoginPage.login import openLoginPage
 from Scenes.HomePage.home import openHomePage
 from Scenes.TicketsPage.ticket import openTicketsPage
 from Scenes.TheatrePage.theatre import openTheatresPage
-from starlette.middleware.sessions import SessionMiddleware
+from Scenes.MoviePage.movie import openMoviePage
 
 
 
@@ -33,6 +35,10 @@ openTicketsPage(app, connection)
 
 #Creates the path to the Theatre page
 openTheatresPage(app, connection)
+
+#Creates the path to the Movie page
+openMoviePage(app, connection)
+
 
 
 

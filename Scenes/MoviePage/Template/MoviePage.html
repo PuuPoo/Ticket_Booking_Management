@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Movie – CineVI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* Shared styles used by every page: colors, buttons, top navigation, banner, boxes, header/footer bars */
+
+    /* ---------- Tokens & base ---------- */
+    :root {
+      --bg: #0f0f0f;
+      --surface: #1a1a1a;
+      --border: #2a2a2a;
+      --text: #e8e8e8;
+      --muted: #8a8a8a;
+      --accent: #c8a96e;
+      --on-accent: #111;
+      --blue: #8b8fff;
+      --input-bg: #111111;
+      --topbar-h: 56px;
+      --radius: 4px;
+      --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 var(--font); }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    h2, h3, p { margin: 0; }
+    hr { border: 0; border-top: 1px solid var(--border); margin: 12px 0; }
+
+    /* ---------- Nav ---------- */
+    .nav {
+      position: sticky; top: 0; z-index: 5;
+      display: flex; align-items: center; gap: 20px;
+      height: 52px; padding: 0 20px;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+    }
+    .nav__brand { margin-right: 4px; font-weight: 600; }
+    .nav__link {
+      display: flex; align-items: center; height: 100%;
+      font-size: 0.8125rem; color: var(--muted);
+      border-bottom: 2px solid transparent;
+    }
+    .nav__link:hover { color: var(--text); }
+    .nav__link.is-active { color: var(--accent); border-bottom-color: var(--accent); }
+    .nav__user { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 0.8125rem; color: var(--muted); }
+    .avatar {
+      display: grid; place-items: center; width: 26px; height: 26px;
+      border-radius: 50%; background: #e0612a; color: #fff; font-size: 0.625rem; font-weight: 600;
+    }
+
+    /* ---------- Layout helpers ---------- */
+    .page { max-width: 720px; margin: 0 auto; }
+    .pad { padding: 20px 24px; }
+    .label { margin: 24px 0 12px; font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .pad > .label:first-child { margin-top: 4px; }
+    .meta { font-size: 0.8125rem; color: var(--muted); }
+    .meta--row { display: flex; gap: 14px; }
+    .gold { color: var(--accent); }
+    .mono { font-family: ui-monospace, Menlo, Consolas, monospace; color: var(--text); }
+
+    /* ---------- Buttons & inputs ---------- */
+    .btn {
+      display: inline-block; padding: 9px 18px; border: 0; border-radius: var(--radius);
+      background: var(--accent); color: var(--on-accent); font-weight: 500; text-align: center;
+      transition: filter 0.2s;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; filter: none; }
+    .btn--sm { padding: 5px 12px; font-size: 0.75rem; }
+    .btn--wide { display: block; width: 100%; padding: 14px; }
+    .btn--dark { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+    .input {
+      width: 100%; margin-bottom: 10px; padding: 12px 14px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    }
+    .input:focus { outline: none; border-color: var(--accent); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* ---------- Banner ---------- */
+    .banner { position: relative; display: flex; align-items: flex-end; width: 100%; aspect-ratio: 16 / 9; background-size: cover; background-position: center; }
+    .banner::before { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(15, 15, 15, 0.85), transparent 70%); }
+    .banner--detail::before { display: none; }
+    .banner__info { position: relative; padding: 16px 20px; }
+    .banner__info h2 { margin: 2px 0 10px; font-size: 1.125rem; }
+    .dots { position: absolute; right: 16px; bottom: 12px; display: flex; gap: 5px; }
+    .dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.45); cursor: pointer; }
+    .dots i.is-on { background: var(--accent); }
+    .round {
+      position: absolute; top: 14px; left: 14px; width: 32px; height: 32px;
+      border: 0; border-radius: 50%; background: rgba(15, 15, 15, 0.75); color: #fff;
+    }
+
+    /* ---------- Boxes & accordions ---------- */
+    .box { margin-bottom: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+    .sum { padding: 14px 16px; }
+    .box summary { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; list-style: none; cursor: pointer; }
+    .box summary::-webkit-details-marker { display: none; }
+    .box summary::after { content: "▼"; font-size: 0.625rem; color: var(--muted); }
+    .box[open] summary::after { content: "▲"; }
+    .box[open] summary { border-bottom: 1px solid var(--border); }
+    .box__body { padding: 12px 16px; font-size: 0.8125rem; line-height: 1.7; color: var(--muted); }
+
+    /* ---------- Sub-page header & footer bars ---------- */
+    .bar { display: flex; align-items: center; gap: 12px; padding: 14px 20px; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .bar h2 { font-size: 0.9375rem; font-weight: 500; }
+    .link { padding: 0; border: 0; background: none; color: var(--muted); }
+    .link:hover { color: var(--text); }
+    .foot { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 24px; padding: 14px 20px; background: var(--surface); }
+    .foot[hidden] { display: none; }
+    .total { font-size: 1rem; font-weight: 600; color: var(--accent); }
+
+    /* ---------- Top bar user button ---------- */
+    button.nav__user { padding: 0; background: none; border: 0; }
+    button.nav__user:hover { color: var(--text); }
+
+    @media (max-width: 480px) {
+      .pad { padding: 16px; }
+    }
+
+    /* Movie detail page */
+
+    /* ---------- Movie detail ---------- */
+    .title { margin-bottom: 6px; font-size: 1.375rem; font-weight: 600; letter-spacing: -0.01em; }
+    .desc { margin: 12px 0 18px; color: var(--muted); line-height: 1.5; }
+
+    /* ---------- Showtime rows ---------- */
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; }
+    .right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  </style>
+</head>
+<body data-app>
+
+  <nav class="nav">
+    <a class="nav__brand" href="/home">CineVI</a>
+    <a class="nav__link" href="/home">Home</a>
+    <a class="nav__link" href="/tickets">Tickets</a>
+    <a class="nav__link" href="/theatres">Theatres</a>
+    <button class="nav__user" id="logout" title="Log out">
+      <span class="avatar" id="user-initial"></span>
+      <span id="user-name"></span>
+    </button>
+  </nav>
+
+  <div class="page">
+    <main>
+      <div class="banner banner--detail" id="m-banner">
+        <button class="round" data-back aria-label="Back">←</button>
+      </div>
+      <div class="pad">
+        <h2 class="title" id="m-title"></h2>
+        <div class="meta meta--row" id="m-meta"></div>
+        <p class="desc" id="m-desc"></p>
+        <button class="btn btn--dark btn--wide" type="button">▶ Watch Trailer</button>
+        <div id="m-shows-wrap">
+          <h3 class="label">Showtimes</h3>
+          <div id="m-shows"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const shows = [
+      { time: "10:00", type: "Standard", theatre: "CineMax Central", date: "2026-09-21", price: 75000 },
+      { time: "13:30", type: "IMAX",     theatre: "CineMax Central", date: "2026-09-21", price: 125000 },
+      { time: "19:00", type: "4DX",      theatre: "Galaxy Cineplex", date: "2026-09-21", price: 150000 },
+    ];
+
+    const $ = (sel) => document.querySelector(sel);
+    const rp = (n) => "Rp " + n.toLocaleString("id-ID");
+
+    const bannerBg = (m) =>
+      m.bannerPath
+        ? `url('${m.bannerPath}')`
+        : `linear-gradient(135deg, ${m.color || "#1e3a5f"}, #0f0f0f)`;
+
+    const getBooking = () => JSON.parse(sessionStorage.getItem("cinevi-booking") || "{}");
+    const saveBooking = (b) => sessionStorage.setItem("cinevi-booking", JSON.stringify(b));
+
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("[data-back]")) {
+        history.length > 1 ? history.back() : (location.href = "/home");
+      }
+    });
+
+    $("#logout")?.addEventListener("click", () => {
+      sessionStorage.clear();
+      location.href = "/";
+    });
+
+    async function loadUser() {
+      const res = await fetch("/api/home");
+      if (!res.ok) return;
+
+      const data = await res.json();
+      const profile = Array.isArray(data) ? data[0] : data;
+      if (!profile) return;
+
+      const name = profile.customerName || "Guest";
+      const initial =
+        profile.customerInitial ||
+        (profile.customerName ? profile.customerName.trim()[0].toUpperCase() : "?");
+
+      $("#user-name").textContent = name;
+      $("#user-initial").textContent = initial;
+    }
+
+    async function loadSelectedMovie() {
+      const params = new URLSearchParams(location.search);
+      const titleParam = params.get("title");
+      const query = titleParam ? `?title=${encodeURIComponent(titleParam)}` : "";
+
+      const res = await fetch(`/api/movie-detail${query}`);
+      if (res.ok) {
+        const list = await res.json();
+        if (Array.isArray(list) && list.length > 0) {
+          sessionStorage.setItem("selected-movie", JSON.stringify(list[0]));
+          return list[0];
+        }
+      }
+
+      const saved = JSON.parse(sessionStorage.getItem("selected-movie") || "null");
+      if (saved && (!titleParam || saved.title?.toLowerCase() === titleParam.toLowerCase())) {
+        return saved;
+      }
+
+      if (titleParam) return { title: titleParam, showing: true };
+      return null;
+    }
+
+    async function initMoviePage() {
+      await loadUser();
+      const m = await loadSelectedMovie();
+
+      if (!m) {
+        location.replace("/home");
+        return;
+      }
+
+      const isShowing = m.showing === undefined ? true : Boolean(m.showing);
+
+      document.title = m.title + " – CineVI";
+      $("#m-banner").style.backgroundImage = bannerBg(m);
+      $("#m-title").textContent = m.title;
+      $("#m-desc").textContent = m.description || "";
+      $("#m-meta").innerHTML = [
+        m.genre,
+        m.rating ? "★ " + m.rating : "",
+        m.min ? `${m.min} min` : "",
+      ]
+        .filter(Boolean)
+        .map((x) => `<span>${x}</span>`)
+        .join("") + `<span class="${isShowing ? "" : "gold"}">${isShowing ? "Now Showing" : "Coming Soon"}</span>`;
+
+      $("#m-shows-wrap").hidden = !isShowing;
+      $("#m-shows").innerHTML = shows
+        .map(
+          (s, i) => `
+          <div class="box row">
+            <div><b>${s.time} · ${s.type}</b><p class="meta">${s.theatre} · ${s.date}</p></div>
+            <div class="right"><span class="meta">${rp(s.price)}</span><a class="btn btn--sm" href="/seats" data-show="${i}">Book</a></div>
+          </div>`
+        )
+        .join("");
+
+      $("#m-shows").addEventListener("click", (e) => {
+        const a = e.target.closest("[data-show]");
+        if (a) {
+          saveBooking({
+            movie: m.title,
+            movieData: m,
+            show: shows[a.dataset.show],
+            seats: [],
+            food: {},
+          });
+        }
+      });
+    }
+
+    initMoviePage();
+  </script>
+</body>
+</html>

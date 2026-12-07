@@ -143,8 +143,10 @@
     <a class="nav__link is-active" href="home">Home</a>
     <a class="nav__link" href="tickets">Tickets</a>
     <a class="nav__link" href="theatres">Theatres</a>
-    <button class="nav__user" id="logout" title="Log out"><span class="avatar" id="user-initial"></span><span id="user-name"></span>
-</button>
+    <button class="nav__user" id="logout" title="Log out">
+      <span class="avatar" id="user-initial"></span>
+      <span id="user-name"></span>
+    </button>
   </nav>
 
   <div class="page">
@@ -153,7 +155,7 @@
         <div class="banner__info">
           <p class="meta" id="hero-genre"></p>
           <h2 id="hero-title"></h2>
-          <a class="btn btn--sm" id="hero-book" href="home.html">Book Now</a>
+          <a class="btn btn--sm" id="hero-book" href="/movie">Book Now</a>
         </div>
         <div class="dots" id="hero-dots"></div>
       </div>
@@ -171,25 +173,50 @@
     const palette = ["#1e3a5f", "#c2185b", "#4a5d6b", "#2d3b45", "#5b2a86", "#3a6ea5"];
 
     const posterBg = (m) =>
-    m.posterPath
-    ? `url('${m.posterPath}')`
-    : `linear-gradient(135deg, ${m.color || "#1e3a5f"}, #0f0f0f)`;
+      m.posterPath
+        ? `url('${m.posterPath}')`
+        : `linear-gradient(135deg, ${m.color || "#1e3a5f"}, #0f0f0f)`;
 
     const bannerBg = (m) =>
-    m.bannerPath
-    ? `url('${m.bannerPath}')`
-    : `linear-gradient(135deg, ${m.color || "#1e3a5f"}, #0f0f0f)`;
+      m.bannerPath
+        ? `url('${m.bannerPath}')`
+        : `linear-gradient(135deg, ${m.color || "#1e3a5f"}, #0f0f0f)`;
 
     $("#logout")?.addEventListener("click", () => {
       sessionStorage.clear();
+      location.href = "/";
     });
 
     let movies = [];
     let now = [];
     let hero = 0;
 
+    function saveSelectedMovie(m) {
+      if (!m) return;
+      sessionStorage.setItem("selected-movie", JSON.stringify(m));
+
+      const booking = JSON.parse(sessionStorage.getItem("cinevi-booking") || "{}");
+      sessionStorage.setItem(
+        "cinevi-booking",
+        JSON.stringify({ ...booking, movie: m.title })
+      );
+    }
+
+    function handleMovieClick(e) {
+      const cardEl = e.target.closest(".card");
+      if (!cardEl) return;
+
+      const title = cardEl.dataset.title;
+      const movie = movies.find((x) => x.title === title);
+      if (movie) {
+        saveSelectedMovie(movie);
+      }
+    }
+
     const card = (m) => `
-      <a class="card" href="movie.html?title=${encodeURIComponent(m.title)}">
+      <a class="card"
+         href="/movie?title=${encodeURIComponent(m.title)}"
+         data-title="${m.title.replace(/"/g, "&quot;")}">
         <div class="card__img" style="background-image:${posterBg(m)}"></div>
         <div class="card__body">
           <div class="card__title">${m.title}</div>
@@ -203,7 +230,7 @@
       $("#hero").style.backgroundImage = bannerBg(m);
       $("#hero-genre").textContent = m.genre;
       $("#hero-title").textContent = m.title;
-      $("#hero-book").href = "movie.html?title=" + encodeURIComponent(m.title);
+      $("#hero-book").href = "/movie?title=" + encodeURIComponent(m.title);
       $("#hero-dots").innerHTML = now
         .map((_, i) => `<i data-i="${i}" class="${i === hero ? "is-on" : ""}"></i>`)
         .join("");
@@ -215,6 +242,14 @@
         renderHero();
       }
     });
+
+    $("#hero-book")?.addEventListener("click", () => {
+      const m = now[hero];
+      if (m) saveSelectedMovie(m);
+    });
+
+    $("#now-grid").addEventListener("click", handleMovieClick);
+    $("#soon-grid").addEventListener("click", handleMovieClick);
 
     async function loadMovies() {
       const res = await fetch("/api/movies");
@@ -236,20 +271,20 @@
     }
 
     async function loadUser() {
-    const res = await fetch("/api/home");
-    if (!res.ok) return;
+      const res = await fetch("/api/home");
+      if (!res.ok) return;
 
-    const data = await res.json();
-    const profile = Array.isArray(data) ? data[0] : data;
-    if (!profile) return;
+      const data = await res.json();
+      const profile = Array.isArray(data) ? data[0] : data;
+      if (!profile) return;
 
-    const name = profile.customerName || "Guest";
-    const initial =
-      profile.customerInitial ||
-      (profile.customerName ? profile.customerName.trim()[0].toUpperCase() : "?");
+      const name = profile.customerName || "Guest";
+      const initial =
+        profile.customerInitial ||
+        (profile.customerName ? profile.customerName.trim()[0].toUpperCase() : "?");
 
-    $("#user-name").textContent = name;
-    $("#user-initial").textContent = initial;
+      $("#user-name").textContent = name;
+      $("#user-initial").textContent = initial;
     }
 
     loadUser();
