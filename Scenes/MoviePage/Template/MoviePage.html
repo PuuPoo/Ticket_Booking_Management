@@ -167,14 +167,21 @@
   </div>
 
   <script>
-    const shows = [
-      { time: "10:00", type: "Standard", theatre: "CineMax Central", date: "2026-09-21", price: 75000 },
-      { time: "13:30", type: "IMAX",     theatre: "CineMax Central", date: "2026-09-21", price: 125000 },
-      { time: "19:00", type: "4DX",      theatre: "Galaxy Cineplex", date: "2026-09-21", price: 150000 },
+    const fallbackShows = [
+      { time: "10:00", endTime: "12:10", type: "Standard", theatre: "CineMax Central", date: "2026-09-21", price: 75000 },
+      { time: "13:30", endTime: "15:40", type: "IMAX",     theatre: "CineMax Central", date: "2026-09-21", price: 125000 },
+      { time: "19:00", endTime: "21:10", type: "4DX",      theatre: "Galaxy Cineplex", date: "2026-09-21", price: 150000 },
     ];
 
     const $ = (sel) => document.querySelector(sel);
-    const rp = (n) => "Rp " + n.toLocaleString("id-ID");
+    const rp = (n) => "Rp " + Math.round(Number(n) || 0).toLocaleString("id-ID");
+
+    const splitDateTime = (val) => {
+      if (!val) return { date: "", time: "" };
+      const s = String(val).trim().replace("T", " ");
+      const [datePart = "", timePart = ""] = s.split(" ");
+      return { date: datePart, time: timePart.slice(0, 5) };
+    };
 
     const bannerBg = (m) =>
       m.bannerPath
@@ -235,6 +242,37 @@
       return null;
     }
 
+    async function loadShowtimes(movieTitle) {
+      const query = movieTitle ? `?title=${encodeURIComponent(movieTitle)}` : "";
+
+      try {
+        const res = await fetch(`/api/movie-showtime${query}`);
+        if (res.ok) {
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows.length > 0) {
+            return rows.map((row) => {
+              const start = splitDateTime(row.startTime);
+              const end = splitDateTime(row.endTime);
+              const base = Number(row.basePrice ?? 75000);
+              const mult = Number(row.priceMultiplier ?? 1);
+
+              return {
+                date: row.date || start.date,
+                time: start.time,
+                endTime: end.time,
+                type: row.screenName || "Standard",
+                theatre: row.address || "CineVI Theatre",
+                price: row.price ?? base * mult,
+                raw: row,
+              };
+            });
+          }
+        }
+      } catch (_) {}
+
+      return fallbackShows;
+    }
+
     async function initMoviePage() {
       await loadUser();
       const m = await loadSelectedMovie();
@@ -260,12 +298,22 @@
         .join("") + `<span class="${isShowing ? "" : "gold"}">${isShowing ? "Now Showing" : "Coming Soon"}</span>`;
 
       $("#m-shows-wrap").hidden = !isShowing;
+      if (!isShowing) return;
+
+      const shows = await loadShowtimes(m.title);
+
       $("#m-shows").innerHTML = shows
         .map(
           (s, i) => `
           <div class="box row">
-            <div><b>${s.time} · ${s.type}</b><p class="meta">${s.theatre} · ${s.date}</p></div>
-            <div class="right"><span class="meta">${rp(s.price)}</span><a class="btn btn--sm" href="/seats" data-show="${i}">Book</a></div>
+            <div>
+              <b>${s.time}${s.endTime ? " - " + s.endTime : ""} · ${s.type}</b>
+              <p class="meta">${s.theatre}${s.date ? " · " + s.date : ""}</p>
+            </div>
+            <div class="right">
+              <span class="meta">${rp(s.price)}</span>
+              <a class="btn btn--sm" href="/seats" data-show="${i}">Book</a>
+            </div>
           </div>`
         )
         .join("");
@@ -274,6 +322,7 @@
         const a = e.target.closest("[data-show]");
         if (a) {
           saveBooking({
+            ...getBooking(),
             movie: m.title,
             movieData: m,
             show: shows[a.dataset.show],

@@ -7,7 +7,6 @@ import pymysql.cursors
 from DBManagement import DBFunctions
 
 
-
 def openMoviePage(app: FastAPI, connection: DBFunctions):
 
 
@@ -40,7 +39,7 @@ def openMoviePage(app: FastAPI, connection: DBFunctions):
 
 
     @app.get("/api/movie-detail")
-    def moviePage(request: Request, title: str | None = None):
+    def moviePage(title: str):
         cursor = connection.cursor(pymysql.cursors.DictCursor)
 
         try:
@@ -78,3 +77,62 @@ def openMoviePage(app: FastAPI, connection: DBFunctions):
 
 #----------------------------------------------------------------------------------------------------------------------------------------------------
 
+    @app.get("/api/movie-showtime")
+    def showtimeInformation(title: str):
+        cursor = connection.cursor(pymysql.cursors.DictCursor)
+
+        try:
+            cursor.execute(
+                """
+                select movieID
+                from movie
+                where title = %s
+                """,
+                (title,)
+            )
+
+            movie = cursor.fetchone()
+
+            cursor.execute(
+                """
+                select t.address, sct.theatreScreenName, sct.priceMultiplier, s.startTime, s.endTime, m.basePrice
+
+                from showtime s
+                    left join studio st on s.studioID = st.studioID
+                    
+                    left join theatre t on st.theatreID = t.theatreID
+
+                    left join screen_type sct on st.screenTypeID = sct.screenTypeID
+
+                    left join movie m on s.movieID = m.movieID
+
+
+                    where m.movieID = %s
+                    group by t.address, sct.theatreScreenName, sct.priceMultiplier, s.startTime, s.endTime, m.basePrice
+                """,
+                (movie["movieID"],)
+            )
+
+            shows = cursor.fetchall()
+
+
+            return[
+                {
+                    "address": show["address"],
+                    "screenName": show["theatreScreenName"],
+                    "priceMultiplier": show["priceMultiplier"],
+                    "startTime": show["startTime"],
+                    "endTime": show["endTime"],
+                    "basePrice": show["basePrice"],
+                }
+                for show in shows
+            ]
+
+
+        
+        except Exception as e:
+            raise HTTPException(status_code = 500, detail = str(e))
+
+
+        finally:
+            cursor.close()  

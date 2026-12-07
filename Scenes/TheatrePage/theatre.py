@@ -25,14 +25,6 @@ def openTheatresPage(app: FastAPI, connection: DBFunctions):
 
 
 
-
-    def formatTime(time):
-        total_seconds = int(time.total_seconds())
-        hours = total_seconds // 3600
-        minutes = (total_seconds % 3600) // 60
-        return f"{hours:02d}:{minutes:02d}"
-
-
 #---------------------------------------------------------------------------------------------------------------------------------------------------------
 
     @app.get("/theatres", response_class = HTMLResponse)
@@ -64,8 +56,8 @@ def openTheatresPage(app: FastAPI, connection: DBFunctions):
                 {
                     "theatreName": theatre["theatreName"],
                     "address": theatre["address"],
-                    "openTime": formatTime(theatre["openTime"]),
-                    "closeTime": formatTime(theatre["closeTime"]),
+                    "openTime": DBFunctions.formatTime(theatre["openTime"]),
+                    "closeTime": DBFunctions.formatTime(theatre["closeTime"]),
                     "totalStudio":theatre["totalStudio"]
                 }
                 for theatre in theatres
@@ -75,5 +67,9 @@ def openTheatresPage(app: FastAPI, connection: DBFunctions):
         
         except Exception as e:
             raise HTTPException(status_code = 500, detail = str(e))
+
+
+        finally:
+            cursor.close()
 
 
