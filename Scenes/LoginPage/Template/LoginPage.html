@@ -25,6 +25,7 @@
       --muted: #8a8a8a;
       --accent: #c8a96e;
       --on-accent: #111111;
+      --danger: #e0612a;
 
       --radius: 4px;
       --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -173,6 +174,20 @@
       border-color: var(--accent);
     }
 
+    .field__input.is-mismatch {
+      border-color: var(--danger);
+    }
+
+    .field__error {
+      margin: 0;
+      font-size: 0.75rem;
+      color: var(--danger);
+    }
+
+    .field__error[hidden] {
+      display: none;
+    }
+
     /* ---------- Button ---------- */
     .btn {
       margin-top: 4px;
@@ -240,7 +255,7 @@
       </form>
 
       <!-- Sign Up form -->
-      <form class="form form--signup" action="/signup" method="post">
+      <form class="form form--signup" id="signup-form" action="/signup" method="post">
         <div class="field">
           <label class="field__label" for="signup-name">Full Name</label>
           <input class="field__input" type="text" id="signup-name" name="customerName" placeholder="Jane Doe" required>
@@ -259,6 +274,7 @@
         <div class="field">
           <label class="field__label" for="signup-confirm">Confirm Password</label>
           <input class="field__input" type="password" id="signup-confirm" name="confirm" placeholder="••••••••" required>
+          <p class="field__error" id="confirm-error" hidden>Passwords do not match.</p>
         </div>
 
         <button class="btn" type="submit">Create Account</button>
@@ -266,5 +282,39 @@
     </section>
 
   </main>
+
+  <script>
+    const signupForm = document.getElementById("signup-form");
+    const passwordInput = document.getElementById("signup-password");
+    const confirmInput = document.getElementById("signup-confirm");
+    const confirmError = document.getElementById("confirm-error");
+
+    function validatePasswordMatch() {
+      const hasConfirm = confirmInput.value.length > 0;
+      const matches = passwordInput.value === confirmInput.value;
+
+      if (hasConfirm && !matches) {
+        confirmInput.setCustomValidity("Passwords do not match.");
+        confirmInput.classList.add("is-mismatch");
+        confirmError.hidden = false;
+        return false;
+      }
+
+      confirmInput.setCustomValidity("");
+      confirmInput.classList.remove("is-mismatch");
+      confirmError.hidden = true;
+      return true;
+    }
+
+    passwordInput.addEventListener("input", validatePasswordMatch);
+    confirmInput.addEventListener("input", validatePasswordMatch);
+
+    signupForm.addEventListener("submit", (e) => {
+      if (!validatePasswordMatch()) {
+        e.preventDefault();
+        confirmInput.reportValidity();
+      }
+    });
+  </script>
 </body>
 </html>
