@@ -155,6 +155,7 @@ def openLoginPage(app: FastAPI, connection: DBFunctions):
 
     #Signup handler function
     def handle_signup(
+        request: Request,
 
         #Reads required name from the submitted form.
         customerName: str = Form(...),
@@ -187,6 +188,7 @@ def openLoginPage(app: FastAPI, connection: DBFunctions):
 
 
             #Goes to the home page if the response was a success
+            request.session["user_email"] = email
             return RedirectResponse(url = "/home", status_code = 303)
 
 
