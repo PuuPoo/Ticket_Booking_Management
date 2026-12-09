@@ -318,18 +318,38 @@
         )
         .join("");
 
-      $("#m-shows").addEventListener("click", (e) => {
+      $("#m-shows").addEventListener("click", async (e) => {
         const a = e.target.closest("[data-show]");
-        if (a) {
-          saveBooking({
-            ...getBooking(),
-            movie: m.title,
-            movieData: m,
-            show: shows[a.dataset.show],
-            seats: [],
-            food: {},
+        if (!a) return;
+
+        e.preventDefault();
+        const chosen = shows[Number(a.dataset.show)];
+        if (!chosen) return;
+
+        saveBooking({
+          ...getBooking(),
+          movie: m.title,
+          movieData: m,
+          show: chosen,
+          seats: [],
+          food: {},
+        });
+
+        try {
+          await fetch("/api/select-showtime", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              showtimeID: chosen.raw?.showtimeID ?? chosen.raw?.showtimeID ?? null,
+              address: chosen.theatre,
+              screenName: chosen.type,
+              startTime: chosen.raw?.startTime ?? `${chosen.date} ${chosen.time}:00`,
+              endTime: chosen.raw?.endTime ?? `${chosen.date} ${chosen.endTime}:00`,
+            }),
           });
-        }
+        } catch (_) {}
+
+        location.href = a.getAttribute("href") || "/seats";
       });
     }
 

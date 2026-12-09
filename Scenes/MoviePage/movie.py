@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Request, HTTPException
+from fastapi import FastAPI, Request, HTTPException, Body
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -77,6 +77,9 @@ def openMoviePage(app: FastAPI, connection: DBFunctions):
 
 #----------------------------------------------------------------------------------------------------------------------------------------------------
 
+
+
+
     @app.get("/api/movie-showtime")
     def showtimeInformation(title: str):
         cursor = connection.cursor(pymysql.cursors.DictCursor)
@@ -95,7 +98,7 @@ def openMoviePage(app: FastAPI, connection: DBFunctions):
 
             cursor.execute(
                 """
-                select t.address, sct.theatreScreenName, sct.priceMultiplier, s.startTime, s.endTime, m.basePrice
+                select s.showtimeID, t.address, sct.theatreScreenName, sct.priceMultiplier, s.startTime, s.endTime, m.basePrice
 
                 from showtime s
                     left join studio st on s.studioID = st.studioID
@@ -108,7 +111,7 @@ def openMoviePage(app: FastAPI, connection: DBFunctions):
 
 
                     where m.movieID = %s
-                    group by t.address, sct.theatreScreenName, sct.priceMultiplier, s.startTime, s.endTime, m.basePrice
+                    group by s.showtimeID, t.address, sct.theatreScreenName, sct.priceMultiplier, s.startTime, s.endTime, m.basePrice
                 """,
                 (movie["movieID"],)
             )
@@ -118,6 +121,7 @@ def openMoviePage(app: FastAPI, connection: DBFunctions):
 
             return[
                 {
+                    "showtimeID": show["showtimeID"],
                     "address": show["address"],
                     "screenName": show["theatreScreenName"],
                     "priceMultiplier": show["priceMultiplier"],
@@ -136,3 +140,20 @@ def openMoviePage(app: FastAPI, connection: DBFunctions):
 
         finally:
             cursor.close()  
+
+
+
+#----------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+    #Posts the showtime information that will be used
+    @app.post("/api/select-showtime")
+    def selectShowtime(request: Request, payload: dict = Body(...)):
+        request.session["selected_showtime"] = {
+            "showtimeId": payload.get("showtimeId"),
+            "address": payload.get("address"),
+            "screen_type": payload.get("screenName"),
+            "start_time": payload.get("startTime"),
+            "end_time": payload.get("endTime"),
+        }
+        return {"status": "ok"}

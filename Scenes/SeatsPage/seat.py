@@ -21,17 +21,6 @@ def openSeatsPage(app: FastAPI, connection: DBFunctions):
 
 #---------------------------------------------------------------------------------------------------------------------------------------------------------
 
-
-
     @app.get("/seats", response_class = HTMLResponse)
     def getSeatsPage(request: Request):
-        
-        return seatsTemplate.TemplateResponse(request = request, name = "SeatPage.html")
-
-
-
-
-#----------------------------------------------------------------------------------------------------------------------------------------------------
-
-
-
+        return seatsTemplate.TemplateResponse(request = request, name = "SeatsPage.html")
