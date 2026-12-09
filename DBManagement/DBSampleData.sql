@@ -38,7 +38,6 @@ insert into Theatre (theatreName, address, openTime, closeTime) values
 
 
 -- Studio
--- Studio
 insert into Studio (theatreID, screenTypeID, seatCapacity) values
     (1,      1,      120),
     (1,      2,      200),
@@ -69,10 +68,6 @@ insert into Studio (theatreID, screenTypeID, seatCapacity) values
 
 
 -- Movie
-
-
-
-
 insert into Movie (title, genre, duration, rating, basePrice, showing, description, posterPath, bannerPath) values
     ('Parasite',                           'Thriller',   '02:12:00', 'R',     50000, True,  'A struggling family schemes to infiltrate a wealthy household one job at a time. Beneath their sudden fortune lurks a dark secret that shatters both families.',                                                        '/static/moviePosters/ParasitePoster.webp',      '/static/movieBanners/ParasiteBanner.webp'),
     ('Forrest Gump',                       'Drama',      '02:22:00', 'PG-13', 55000, True,  'A kind-hearted man with a low IQ unwittingly shapes and witnesses decades of American history. Through love, loss, and perseverance, his simple life leaves a lasting mark on everyone he meets.',                      '/static/moviePosters/ForestGumpPoster.webp',    '/static/movieBanners/ForestGumpBanner.webp'),
@@ -95,7 +90,22 @@ insert into Movie (title, genre, duration, rating, basePrice, showing, descripti
 
 
 
--- Showtime
+
+-- Customer
+insert into Customer (customerName, email, password) values 
+    ('Alice Johnson',        'alice.johnson@gmail.com',     "$argon2id$v=19$m=65536,t=3,p=4$St0ElKuYou4/2wKWtMPrUg$FXCzEQuOKAy7DKaK/8xO7QOYGpLIbjsWHae8tZj1i2A"),
+    ('Ben Carter',           'ben.carter@gmail.com',        "$argon2id$v=19$m=65536,t=3,p=4$St0ElKuYou4/2wKWtMPrUg$FXCzEQuOKAy7DKaK/8xO7QOYGpLIbjsWHae8tZj1i2A"),
+    ('Chloe Nguyen',         'chloe.nguyen@gmail.com',      "$argon2id$v=19$m=65536,t=3,p=4$St0ElKuYou4/2wKWtMPrUg$FXCzEQuOKAy7DKaK/8xO7QOYGpLIbjsWHae8tZj1i2A"),
+    ('Daniel Smith',         'daniel.smith@gmail.com',      "$argon2id$v=19$m=65536,t=3,p=4$St0ElKuYou4/2wKWtMPrUg$FXCzEQuOKAy7DKaK/8xO7QOYGpLIbjsWHae8tZj1i2A"),
+    ('Emma Wilson',          'emma.wilson@gmail.com',       "$argon2id$v=19$m=65536,t=3,p=4$St0ElKuYou4/2wKWtMPrUg$FXCzEQuOKAy7DKaK/8xO7QOYGpLIbjsWHae8tZj1i2A"),
+    ('Farid Rahman',         'farid.rahman@gmail.com',      "$argon2id$v=19$m=65536,t=3,p=4$St0ElKuYou4/2wKWtMPrUg$FXCzEQuOKAy7DKaK/8xO7QOYGpLIbjsWHae8tZj1i2A"),
+    ('Grace Lee',            'grace.lee@gmail.com',         "$argon2id$v=19$m=65536,t=3,p=4$St0ElKuYou4/2wKWtMPrUg$FXCzEQuOKAy7DKaK/8xO7QOYGpLIbjsWHae8tZj1i2A"),
+    ('Henry Brown',          'henry.brown@gmail.com',       "$argon2id$v=19$m=65536,t=3,p=4$St0ElKuYou4/2wKWtMPrUg$FXCzEQuOKAy7DKaK/8xO7QOYGpLIbjsWHae8tZj1i2A");
+
+
+
+
+
 -- Showtime
 insert into Showtime (movieID, studioID, startTime, endTime) values
     -- Theatre 1 (CGV - Central Park Mall): studioIDs 1, 2, 3
@@ -155,39 +165,52 @@ insert into Showtime (movieID, studioID, startTime, endTime) values
 
 
 
--- Customer
-insert into Customer (customerName, email, password) values 
-    ('Alice Johnson',        'alice.johnson@gmail.com',     "$argon2id$v=19$m=65536,t=3,p=4$St0ElKuYou4/2wKWtMPrUg$FXCzEQuOKAy7DKaK/8xO7QOYGpLIbjsWHae8tZj1i2A"),
-    ('Ben Carter',           'ben.carter@gmail.com',        "$argon2id$v=19$m=65536,t=3,p=4$St0ElKuYou4/2wKWtMPrUg$FXCzEQuOKAy7DKaK/8xO7QOYGpLIbjsWHae8tZj1i2A"),
-    ('Chloe Nguyen',         'chloe.nguyen@gmail.com',      "$argon2id$v=19$m=65536,t=3,p=4$St0ElKuYou4/2wKWtMPrUg$FXCzEQuOKAy7DKaK/8xO7QOYGpLIbjsWHae8tZj1i2A"),
-    ('Daniel Smith',         'daniel.smith@gmail.com',      "$argon2id$v=19$m=65536,t=3,p=4$St0ElKuYou4/2wKWtMPrUg$FXCzEQuOKAy7DKaK/8xO7QOYGpLIbjsWHae8tZj1i2A"),
-    ('Emma Wilson',          'emma.wilson@gmail.com',       "$argon2id$v=19$m=65536,t=3,p=4$St0ElKuYou4/2wKWtMPrUg$FXCzEQuOKAy7DKaK/8xO7QOYGpLIbjsWHae8tZj1i2A"),
-    ('Farid Rahman',         'farid.rahman@gmail.com',      "$argon2id$v=19$m=65536,t=3,p=4$St0ElKuYou4/2wKWtMPrUg$FXCzEQuOKAy7DKaK/8xO7QOYGpLIbjsWHae8tZj1i2A"),
-    ('Grace Lee',            'grace.lee@gmail.com',         "$argon2id$v=19$m=65536,t=3,p=4$St0ElKuYou4/2wKWtMPrUg$FXCzEQuOKAy7DKaK/8xO7QOYGpLIbjsWHae8tZj1i2A"),
-    ('Henry Brown',          'henry.brown@gmail.com',       "$argon2id$v=19$m=65536,t=3,p=4$St0ElKuYou4/2wKWtMPrUg$FXCzEQuOKAy7DKaK/8xO7QOYGpLIbjsWHae8tZj1i2A");
+
+-- Showtime_Seat Table data
+insert into Showtime_Seat (showtimeID, customerID, seatCode, status, holdExpires) values
+    (1, 1, 'E-5',  'BOOKED', '2026-11-28 18:02:00'),
+    (1, 1, 'E-6',  'BOOKED', '2026-11-28 18:02:00'),
+    (1, 2, 'H-7',  'BOOKED', '2026-11-28 18:05:00'),
+    (1, 2, 'H-8',  'BOOKED', '2026-11-28 18:05:00'),
+    (2, 3, 'F-3',  'BOOKED', '2026-11-28 19:03:00'),
+    (2, 3, 'F-4',  'BOOKED', '2026-11-28 19:03:00'),
+    (7, 4, 'A-1',  'BOOKED', '2026-11-30 20:01:00'),
+    (7, 4, 'A-2',  'BOOKED', '2026-11-30 20:01:00'),
+    (3, 3, 'C-5',  'BOOKED', '2026-11-28 16:40:00'),
+    (4, 4, 'B-3',  'BOOKED', '2026-11-28 14:40:00'),
+    (4, 5, 'B-4',  'BOOKED', '2026-11-28 14:41:00'),
+    (4, 5, 'B-5',  'BOOKED', '2026-11-28 14:41:00'),
+    (5, 6, 'D-7',  'BOOKED', '2026-11-28 13:45:00'),
+    (6, 7, 'V-2',  'BOOKED', '2026-11-28 13:15:00'),
+    (6, 7, 'V-3',  'BOOKED', '2026-11-28 13:15:00'),
+
+
+    (1, 5, 'E-7',  'HELD',   date_add(now(), interval 2 minute)),
+    (8, 6, 'C-6',  'HELD',   date_add(now(), interval 2 minute));
 
 
 
 
 
--- Ticket
-insert into Ticket (customerID, showtimeID, seatNumber) values
-    (1,      1,      'A1'),
-    (1,      1,      'A2'),
-    (2,      2,      'F10'),
-    (3,      2,      'F11'),
-    (3,      3,      'C5'),
-    (4,      4,      'B3'),
-    (5,      4,      'B4'),
-    (5,      4,      'B5'),
-    (6,      5,      'D7'),
-    (7,      6,      'V2'),
-    (7,      6,      'V3'),
-    (8,      7,      'H12'),
-    (2,      8,      'E6'),
-    (4,      1,      'A3'),
-    (6,      3,      'C6');
 
+
+-- Ticket Table
+insert into Ticket (customerID, showtimeID, showtimeSeatID) values
+    (1, 1, 1),
+    (1, 1, 2),
+    (2, 1, 3),
+    (2, 1, 4),
+    (3, 2, 5),
+    (3, 2, 6),
+    (4, 7, 7),
+    (4, 7, 8),
+    (3, 3, 9),
+    (4, 4, 10),
+    (5, 4, 11),
+    (5, 4, 12),
+    (6, 5, 13),
+    (7, 6, 14),
+    (7, 6, 15);
 
 
 

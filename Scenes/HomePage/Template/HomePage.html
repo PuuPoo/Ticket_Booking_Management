@@ -200,6 +200,13 @@
         "cinevi-booking",
         JSON.stringify({ ...booking, movie: m.title })
       );
+
+      fetch("/api/select-movie", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: m.title }),
+        keepalive: true,
+      }).catch(() => {});
     }
 
     function handleMovieClick(e) {
@@ -215,8 +222,8 @@
 
     const card = (m) => `
       <a class="card"
-         href="/movie?title=${encodeURIComponent(m.title)}"
-         data-title="${m.title.replace(/"/g, "&quot;")}">
+          href="/movie?title=${encodeURIComponent(m.title)}"
+          data-title="${m.title.replace(/"/g, "&quot;")}">
         <div class="card__img" style="background-image:${posterBg(m)}"></div>
         <div class="card__body">
           <div class="card__title">${m.title}</div>

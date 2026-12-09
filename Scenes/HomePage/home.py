@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Request, HTTPException
+from fastapi import Body, FastAPI, Request, HTTPException
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -111,3 +111,13 @@ def openHomePage(app: FastAPI, connection: DBFunctions):
         
         finally:
             cursor.close()
+
+
+#----------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+    @app.post("/api/select-movie")
+    def select_movie(request: Request, data: dict = Body(...)):
+        request.session["title"] = data.get("title")
+        return {"status": "ok", "title": request.session["title"]}

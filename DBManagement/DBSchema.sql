@@ -64,7 +64,7 @@ create table Movie(
     genre               varchar(100) not null,
     duration            time not null,
     rating              varchar(20) not null,
-    basePrice           decimal(8, 2) not null,
+    basePrice           decimal(10, 2) not null,
     showing             boolean not null,
     description         varchar(512) not null,
     posterPath          varchar(256) not null,
@@ -102,8 +102,6 @@ create table Showtime(
 
 
 
-
-
 create table Customer(
     customerID          int auto_increment primary key,
     customerName        varchar(255) not null,
@@ -118,23 +116,51 @@ create table Customer(
 
 
 
+create table Showtime_Seat(
+    showtimeSeatID      int auto_increment primary key,
+    showtimeID          int not null,
+    customerID          int not null,
+    seatCode            varchar(10) not null,
+    status              enum('HELD', 'BOOKED') not null default 'HELD',
+    holdExpires         datetime not null,
+
+    -- Only allow 1 seat booking per showtime
+    unique key UQ_Showtime_Seat (showtimeID, seatCode),
+
+    constraint FK_Showtime_ID
+        foreign key (showtimeID) references Showtime(showtimeID),
+
+    constraint FK_Customer_ID
+        foreign key (customerID) references Customer(customerID)
+);
+
+
+
+
+
+-- ------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
 
 create table Ticket(
     ticketID            int auto_increment primary key,
     customerID          int not null,
     showtimeID          int not null,
-    seatNumber          varchar(255) not null,
-
+    showtimeSeatID      int not null,
 
     constraint FK_Ticket_CustomerID
         foreign key (customerID) references Customer(customerID),
 
-
     constraint FK_Ticket_Showtime_ID
         foreign key (showtimeID) references Showtime(showtimeID),
 
+    constraint FK_Ticket_Showtime_Seat_ID
+        foreign key (showtimeSeatID) references Showtime_Seat(showtimeSeatID),
+
     constraint Unique_Ticket_Seat
-        unique (showtimeID, seatNumber)
+        unique (showtimeID, showtimeSeatID)
 );
 
 
@@ -148,7 +174,7 @@ create table Ticket(
 create table Concession_Type(
     concessionTypeID            int auto_increment primary key,
     concessionName              varchar(255) not null unique,
-    price                       decimal(8, 2) not null
+    price                       decimal(10, 2) not null
 );
 
 
@@ -187,7 +213,7 @@ create table Concession_Purchase(
 create table Payment(
     paymentID             int auto_increment primary key,
     ticketID              int not null,
-    price                 decimal(8, 2) not null,
+    price                 decimal(10, 2) not null,
     paymentMethod         varchar(255) not null,
     paymentStatus         varchar(255) not null,
     paidAt                datetime null,
