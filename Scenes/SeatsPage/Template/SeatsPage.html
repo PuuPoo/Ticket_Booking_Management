@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Choose Seats – CineVI</title>
+  <title>Choose Seats CineVI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -196,6 +196,37 @@
       return (b.seats?.length || 0) * unitPrice;
     }
 
+    async function loadBookedSeats(b) {
+      const showtimeID =
+        b.show?.raw?.showtimeID ??
+        b.show?.raw?.showtime_id ??
+        b.show?.showtimeID ??
+        b.show?.showtime_id;
+
+      if (!showtimeID) return new Set();
+
+      try {
+        const res = await fetch(`/api/booked-seats?showtimeID=${encodeURIComponent(showtimeID)}`);
+        if (!res.ok) return new Set();
+
+        const rows = await res.json();
+        if (!Array.isArray(rows)) return new Set();
+
+        const taken = new Set();
+        rows.forEach((item) => {
+          const code = item.seatCode ?? item.seat_code;
+          if (!code) return;
+          const status = String(item.status || "").toUpperCase();
+          if (status === "BOOKED" || status === "HELD" || !status) {
+            taken.add(code);
+          }
+        });
+        return taken;
+      } catch (_) {
+        return new Set();
+      }
+    }
+
     async function initSeatsPage() {
       await loadUser();
 
@@ -208,7 +239,8 @@
       b.seats = Array.isArray(b.seats) ? b.seats : [];
 
       const rows = "ABCDEFGHIJ";
-      const isTaken = (row, n) => (row.charCodeAt(0) * 7 + n * 13) % 4 === 0;
+      const takenSeats = await loadBookedSeats(b);
+      b.seats = b.seats.filter((id) => !takenSeats.has(id));
 
       function updateBar() {
         const n = b.seats.length;
@@ -234,7 +266,7 @@
             Array.from({ length: 15 }, (_, i) => {
               const n = i + 1;
               const id = `${r}-${n}`;
-              const taken = isTaken(r, n);
+              const taken = takenSeats.has(id);
               return (
                 (i === 4 || i === 11 ? '<span class="gap"></span>' : "") +
                 `<button class="seat${b.seats.includes(id) ? " is-sel" : ""}" data-seat="${id}" ${taken ? "disabled" : ""}>${taken ? "×" : n}</button>`
@@ -246,7 +278,7 @@
 
       $("#seat-map").addEventListener("click", (e) => {
         const t = e.target.closest("[data-seat]");
-        if (!t) return;
+        if (!t || t.disabled) return;
         const id = t.dataset.seat;
         const i = b.seats.indexOf(id);
         if (i > -1) b.seats.splice(i, 1);
