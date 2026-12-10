@@ -12,6 +12,7 @@ from Scenes.MoviePage.movie import openMoviePage
 from Scenes.SeatsPage.seat import openSeatsPage
 from Scenes.ConcessionPage.concession import openConcessionPage
 from Scenes.PaymentPage.payment import openPaymentPage
+from Scenes.TicketConfirmationPage.ticketConfirmation import openTicketConfirmationPage
 
 
 
@@ -52,6 +53,10 @@ openConcessionPage(app, connection)
 
 #Creates the path to the Payment page
 openPaymentPage(app, connection)
+
+
+#Creates the path to the Ticket Confirmation Page
+openTicketConfirmationPage(app, connection)
 
 
 
