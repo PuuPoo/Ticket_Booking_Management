@@ -216,7 +216,7 @@ create table Payment(
     ticketID              int not null,
     price                 decimal(10, 2) not null,
     paymentMethod         varchar(255) not null,
-    paymentStatus         varchar(255) not null,
+    paymentStatus         enum('Completed', 'Pending') not null default 'Pending',
     paidAt                datetime null,
     createdAt             datetime not null default current_timestamp,
     updatedAt             datetime not null default current_timestamp on update current_timestamp,

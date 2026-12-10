@@ -187,6 +187,60 @@
       return entries.map(([name, qty]) => `${name} ×${qty}`).join(", ");
     }
 
+    function extractFoodIDs(b) {
+      if (Array.isArray(b.foodIDs)) {
+        return b.foodIDs.map(Number).filter((n) => !Number.isNaN(n));
+      }
+      if (b.foodIds && typeof b.foodIds === "object") {
+        return Object.entries(b.foodIds).flatMap(([id, qty]) => {
+          const numId = Number(id);
+          const count = Math.max(0, Number(qty) || 0);
+          return Number.isNaN(numId) ? [] : Array(count).fill(numId);
+        });
+      }
+      if (Array.isArray(b.concessionItems)) {
+        return b.concessionItems.flatMap((item) => {
+          const numId = Number(item?.concessionTypeID);
+          const count = Math.max(0, Number(item?.qty) || 0);
+          return Number.isNaN(numId) ? [] : Array(count).fill(numId);
+        });
+      }
+      return [];
+    }
+
+    async function persistBookingToDB(b, fallbackEmail) {
+      const showtimeID = Number(b.show?.raw?.showtimeID ?? b.showtimeID);
+      const contactEmail = b.contactEmail || fallbackEmail || "";
+      const payment = b.pay || b.payment || "";
+      const seats = Array.isArray(b.seats) ? b.seats : [];
+      const foodIDs = extractFoodIDs(b);
+
+      if (!showtimeID || !contactEmail || !seats.length) return null;
+
+      const submittedKey = `cinevi-booked-${b.ref || `${showtimeID}-${seats.join(",")}`}`;
+      if (sessionStorage.getItem(submittedKey) === "1") {
+        return null;
+      }
+
+      const params = new URLSearchParams({
+        showtimeID: String(showtimeID),
+        contactEmail,
+        payment,
+      });
+      seats.forEach((seat) => params.append("seats", seat));
+      foodIDs.forEach((id) => params.append("foodIDs", String(id)));
+
+      const res = await fetch(`/api/Ticket-Confirmation-Booking?${params.toString()}`);
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        throw new Error(data.detail || `Booking API failed (${res.status})`);
+      }
+
+      sessionStorage.setItem(submittedKey, "1");
+      return data;
+    }
+
     function renderBarcode(code) {
       const safeCode = String(code || "");
       let bars = "";
@@ -263,6 +317,12 @@
         <hr>
         <p class="meta">Ref: <span class="mono">${b.ref}</span><br>Payment: ${b.pay || "—"}<br><b class="gold">Total: ${rp(grandTotal)}</b></p>
         <hr>${renderBarcode(b.ref)}`;
+
+      try {
+        await persistBookingToDB(b, accountEmail);
+      } catch (err) {
+        console.error("Failed to persist booking:", err);
+      }
     }
 
     initConfirmationPage();
