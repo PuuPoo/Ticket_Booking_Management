@@ -52,7 +52,7 @@ def openTheatresPage(app: FastAPI, connection: DBFunctions):
 
             theatres = cursor.fetchall()
 
-            return[
+            return[ 
                 {
                     "theatreName": theatre["theatreName"],
                     "address": theatre["address"],

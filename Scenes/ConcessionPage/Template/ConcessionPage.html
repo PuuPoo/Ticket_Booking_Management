@@ -131,7 +131,7 @@
       </div>
       <footer class="foot">
         <div><p class="meta">Tickets: <span id="f-tix"></span></p><p class="total" id="f-total"></p></div>
-        <a class="btn" href="/payment">Continue</a>
+        <a class="btn" id="continue-payment" href="/payment">Continue</a>
       </footer>
     </main>
   </div>
@@ -152,6 +152,7 @@
     let concessionSections = [];
     const priceByName = new Map();
     const idByName = new Map();
+    const typeByName = new Map();
 
     function groupConcessions(rows) {
       const grouped = new Map();
@@ -165,6 +166,7 @@
         const heading = TYPE_LABELS[rawType] || rawType;
 
         priceByName.set(name, price);
+        typeByName.set(name, rawType);
         if (row.concessionTypeID != null) {
           idByName.set(name, row.concessionTypeID);
         }
@@ -192,6 +194,47 @@
 
     function totalPrice(b) {
       return ticketPrice(b) + foodPrice(b);
+    }
+
+    function syncConcessionData(b) {
+      const foodMap = b.food && typeof b.food === "object" ? b.food : {};
+      const cleanedFood = {};
+      const foodIds = {};
+      const foodPrices = {};
+      const concessionItems = [];
+
+      Object.entries(foodMap).forEach(([name, rawQty]) => {
+        const qty = Math.max(0, Number(rawQty) || 0);
+        if (qty <= 0) return;
+
+        const unitPrice = Number(priceByName.get(name) ?? b.foodPrices?.[name] ?? 0);
+        const type = typeByName.get(name) || "SNACK";
+        const concessionTypeID = idByName.has(name) ? idByName.get(name) : null;
+
+        cleanedFood[name] = qty;
+        foodPrices[name] = unitPrice;
+        if (concessionTypeID != null) {
+          foodIds[concessionTypeID] = qty;
+        }
+
+        concessionItems.push({
+          concessionTypeID,
+          name,
+          type,
+          qty,
+          unitPrice,
+          lineTotal: qty * unitPrice,
+        });
+      });
+
+      b.food = cleanedFood;
+      b.foodIds = foodIds;
+      b.foodPrices = foodPrices;
+      b.concessionItems = concessionItems;
+      b.ticketSubtotal = ticketPrice(b);
+      b.concessionSubtotal = foodPrice(b);
+      b.total = totalPrice(b);
+      saveBooking(b);
     }
 
     document.addEventListener("click", (e) => {
@@ -244,7 +287,6 @@
       }
 
       b.food = b.food && typeof b.food === "object" ? b.food : {};
-      b.foodIds = b.foodIds && typeof b.foodIds === "object" ? b.foodIds : {};
 
       function render() {
         $("#f-sub").textContent = `${b.movie} · ${b.seats.length} seat${b.seats.length > 1 ? "s" : ""}`;
@@ -283,18 +325,23 @@
 
         const itemName = t.dataset.f;
         const nextQty = Math.max(0, (b.food[itemName] || 0) + Number(t.dataset.d));
-        b.food[itemName] = nextQty;
-
-        if (idByName.has(itemName)) {
-          b.foodIds[idByName.get(itemName)] = nextQty;
+        if (nextQty > 0) {
+          b.food[itemName] = nextQty;
+        } else {
+          delete b.food[itemName];
         }
 
-        saveBooking(b);
+        syncConcessionData(b);
         render();
+      });
+
+      $("#continue-payment")?.addEventListener("click", () => {
+        syncConcessionData(b);
       });
 
       try {
         await loadConcessions();
+        syncConcessionData(b);
         render();
       } catch (_) {
         $("#f-sub").textContent = `${b.movie} · ${b.seats.length} seat${b.seats.length > 1 ? "s" : ""}`;

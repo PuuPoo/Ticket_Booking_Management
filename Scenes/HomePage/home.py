@@ -101,6 +101,7 @@ def openHomePage(app: FastAPI, connection: DBFunctions):
             return [
                 {
                     "customerName": name,
+                    "email": userEmail,
                     "customerInitial": name[0].upper()
                 }
                 ]

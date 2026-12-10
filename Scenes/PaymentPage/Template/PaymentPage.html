@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Payment - CineVI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* Shared styles used by every page: colors, buttons, top navigation, banner, boxes, header/footer bars */
+
+    /* ---------- Tokens & base ---------- */
+    :root {
+      --bg: #0f0f0f;
+      --surface: #1a1a1a;
+      --border: #2a2a2a;
+      --text: #e8e8e8;
+      --muted: #8a8a8a;
+      --accent: #c8a96e;
+      --on-accent: #111;
+      --blue: #8b8fff;
+      --input-bg: #111111;
+      --topbar-h: 56px;
+      --radius: 4px;
+      --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 var(--font); }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    h2, h3, p { margin: 0; }
+    hr { border: 0; border-top: 1px solid var(--border); margin: 12px 0; }
+
+    /* ---------- Nav ---------- */
+    .nav {
+      position: sticky; top: 0; z-index: 5;
+      display: flex; align-items: center; gap: 20px;
+      height: 52px; padding: 0 20px;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+    }
+    .nav__brand { margin-right: 4px; font-weight: 600; }
+    .nav__link {
+      display: flex; align-items: center; height: 100%;
+      font-size: 0.8125rem; color: var(--muted);
+      border-bottom: 2px solid transparent;
+    }
+    .nav__link:hover { color: var(--text); }
+    .nav__link.is-active { color: var(--accent); border-bottom-color: var(--accent); }
+    .nav__user { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 0.8125rem; color: var(--muted); }
+    .avatar {
+      display: grid; place-items: center; width: 26px; height: 26px;
+      border-radius: 50%; background: #e0612a; color: #fff; font-size: 0.625rem; font-weight: 600;
+    }
+
+    /* ---------- Layout helpers ---------- */
+    .page { max-width: 720px; margin: 0 auto; }
+    .pad { padding: 20px 24px; }
+    .label { margin: 24px 0 12px; font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+    .pad > .label:first-child { margin-top: 4px; }
+    .meta { font-size: 0.8125rem; color: var(--muted); }
+    .meta--row { display: flex; gap: 14px; }
+    .gold { color: var(--accent); }
+    .mono { font-family: ui-monospace, Menlo, Consolas, monospace; color: var(--text); }
+
+    /* ---------- Boxes & details accordions ---------- */
+    .box { margin-bottom: 12px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+    details.box { padding: 0; }
+    details.box > summary { padding: 14px 16px; list-style: none; cursor: pointer; }
+    details.box > summary::-webkit-details-marker { display: none; }
+    details.box > .box__body { padding: 0 16px 14px; }
+
+    /* ---------- Buttons & inputs ---------- */
+    .btn {
+      display: inline-block; padding: 9px 18px; border: 0; border-radius: var(--radius);
+      background: var(--accent); color: var(--on-accent); font-weight: 500; text-align: center;
+      transition: filter 0.2s;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; filter: none; }
+    .btn--sm { padding: 5px 12px; font-size: 0.75rem; }
+    .btn--wide { display: block; width: 100%; padding: 14px; }
+    .btn--dark { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+    .input {
+      width: 100%; margin-bottom: 10px; padding: 12px 14px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    }
+    .input:focus { outline: none; border-color: var(--accent); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* ---------- Sub-page header & footer bars ---------- */
+    .bar { display: flex; align-items: center; gap: 12px; padding: 14px 20px; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .bar h2 { font-size: 0.9375rem; font-weight: 500; }
+    .link { padding: 0; border: 0; background: none; color: var(--muted); }
+    .link:hover { color: var(--text); }
+    .foot { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 24px; padding: 14px 20px; background: var(--surface); }
+    .foot[hidden] { display: none; }
+    .total { font-size: 1rem; font-weight: 600; color: var(--accent); }
+
+    /* ---------- Top bar user button ---------- */
+    button.nav__user { padding: 0; background: none; border: 0; }
+    button.nav__user:hover { color: var(--text); }
+
+    @media (max-width: 480px) {
+      .pad { padding: 16px; }
+    }
+
+    /* Payment page */
+
+    /* ---------- Receipt & payment options ---------- */
+    .receipt { padding: 16px 18px; }
+    .receipt__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .receipt__kicker { font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+    .receipt__title { font-size: 1.05rem; font-weight: 600; }
+    .receipt__lines { display: grid; gap: 6px; margin-top: 12px; font-size: 0.8125rem; }
+    .receipt__row { display: flex; justify-content: space-between; gap: 12px; }
+    .receipt__row span:first-child { color: var(--muted); }
+    .receipt__row span:last-child { text-align: right; color: var(--text); }
+    .receipt__total { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.8125rem; font-weight: 400; }
+    .receipt__total span:first-child { color: var(--muted); }
+    .opt { display: flex; align-items: center; gap: 8px; padding: 6px 0; color: var(--text); accent-color: var(--accent); }
+  </style>
+</head>
+<body data-app>
+
+  <nav class="nav">
+    <a class="nav__brand" href="/home">CineVI</a>
+    <a class="nav__link" href="/home">Home</a>
+    <a class="nav__link" href="/tickets">Tickets</a>
+    <a class="nav__link" href="/theatres">Theatres</a>
+    <button class="nav__user" id="logout" title="Log out">
+      <span class="avatar" id="user-initial"></span>
+      <span id="user-name"></span>
+    </button>
+  </nav>
+
+  <div class="page">
+    <main>
+      <header class="bar"><button class="link" data-back>← Back</button><h2>Payment</h2></header>
+      <div class="pad">
+        <div class="box sum receipt" id="p-sum"></div>
+        <h3 class="label">Payment method</h3>
+        <div id="methods"></div>
+        <button class="btn btn--wide" id="pay-btn" disabled>Pay</button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const $ = (sel) => document.querySelector(sel);
+    const rp = (n) => "Rp " + Math.round(Number(n) || 0).toLocaleString("id-ID");
+
+    const getBooking = () => JSON.parse(sessionStorage.getItem("cinevi-booking") || "{}");
+    const saveBooking = (b) => sessionStorage.setItem("cinevi-booking", JSON.stringify(b));
+
+    const getTickets = () => JSON.parse(sessionStorage.getItem("cinevi-tickets") || "[]");
+    const saveTickets = (t) => sessionStorage.setItem("cinevi-tickets", JSON.stringify(t));
+
+    const hasExternalMethods =
+      typeof window.methods !== "undefined" &&
+      window.methods &&
+      typeof window.methods === "object" &&
+      Object.keys(window.methods).length > 0;
+
+    const paymentMethods = hasExternalMethods
+      ? window.methods
+      : {
+          "E-Wallet": ["GoPay", "OVO", "DANA", "ShopeePay"],
+          "Bank Transfer / Virtual Account": ["BCA Virtual Account", "Mandiri Virtual Account", "BNI Virtual Account"],
+          "Credit / Debit Card": ["Visa / Mastercard"],
+        };
+
+    const moviesList =
+      typeof window.movies !== "undefined" && Array.isArray(window.movies)
+        ? window.movies
+        : [];
+
+    let accountInfo = {
+      name: "Guest",
+      email: "-",
+    };
+
+    function ticketPrice(b) {
+      const saved = Number(b.ticketSubtotal);
+      if (!Number.isNaN(saved) && saved > 0) return saved;
+      const unitPrice = Number(b.show?.price ?? 75000);
+      return (b.seats?.length || 0) * unitPrice;
+    }
+
+    function foodPrice(b) {
+      const saved = Number(b.concessionSubtotal);
+      if (!Number.isNaN(saved) && saved > 0) return saved;
+      if (!b.food || typeof b.food !== "object") return 0;
+      const prices = b.foodPrices && typeof b.foodPrices === "object" ? b.foodPrices : {};
+      return Object.entries(b.food).reduce(
+        (sum, [name, qty]) => sum + (Number(prices[name]) || 0) * (Number(qty) || 0),
+        0
+      );
+    }
+
+    function totalPrice(b) {
+      const computed = ticketPrice(b) + foodPrice(b);
+      if (computed > 0) return computed;
+      const explicitTotal = Number(b.total);
+      return !Number.isNaN(explicitTotal) && explicitTotal > 0 ? explicitTotal : 0;
+    }
+
+    function formatFoodSummary(b) {
+      if (!b.food || typeof b.food !== "object") return "";
+      const entries = Object.entries(b.food).filter(([, qty]) => Number(qty) > 0);
+      if (!entries.length) return "";
+      return entries.map(([name, qty]) => `${name} ×${qty}`).join(", ");
+    }
+
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("[data-back]")) {
+        history.length > 1 ? history.back() : (location.href = "/concession");
+      }
+    });
+
+    $("#logout")?.addEventListener("click", () => {
+      sessionStorage.clear();
+      location.href = "/";
+    });
+
+    async function loadUser() {
+      const res = await fetch("/api/home");
+      if (!res.ok) return;
+
+      const data = await res.json();
+      const profile = Array.isArray(data) ? data[0] : data;
+      if (!profile) return;
+
+      const name = profile.customerName || "Guest";
+      const email =
+        profile.email ||
+        profile.customerEmail ||
+        profile.customer_email ||
+        profile.userEmail ||
+        "-";
+      const initial =
+        profile.customerInitial ||
+        (profile.customerName ? profile.customerName.trim()[0].toUpperCase() : "?");
+
+      accountInfo = { name, email };
+      $("#user-name").textContent = name;
+      $("#user-initial").textContent = initial;
+    }
+
+    function renderMethods() {
+      $("#methods").innerHTML = Object.entries(paymentMethods)
+        .map(
+          ([group, list]) => `
+        <details class="box" name="method">
+          <summary><b>${group}</b></summary>
+          <div class="box__body">${list.map((o) => `<label class="opt"><input type="radio" name="method" value="${o}"> ${o}</label>`).join("")}</div>
+        </details>`
+        )
+        .join("");
+    }
+
+    async function initPaymentPage() {
+      await loadUser();
+      renderMethods();
+
+      const b = getBooking();
+      const hasBooking = Boolean(b.movie && b.show && Array.isArray(b.seats) && b.seats.length);
+
+      if (!hasBooking) {
+        $("#p-sum").innerHTML = `
+          <div class="receipt__kicker">Booking Receipt</div>
+          <div class="receipt__title">No active booking found</div>
+          <p class="meta" style="margin-top:6px;">Select a movie, showtime, and seats before proceeding to payment.</p>
+          <div class="receipt__lines">
+            <div class="receipt__row"><span>Account</span><span>${accountInfo.name}</span></div>
+            <div class="receipt__row"><span>Email</span><span>${accountInfo.email}</span></div>
+          </div>
+          <hr><a class="btn btn--sm" href="/home">Go to Home</a>`;
+        $("#pay-btn").disabled = true;
+        return;
+      }
+
+      const movieTitle =
+        typeof b.movie === "string"
+          ? b.movie
+          : moviesList.find((x) => x.id === b.movie)?.title || "Selected Movie";
+
+      const foodSummary = formatFoodSummary(b);
+      const grandTotal = totalPrice(b);
+      const showMeta = [b.show.date, b.show.time, b.show.type].filter(Boolean).join(" · ");
+
+      $("#p-sum").innerHTML = `
+        <div class="receipt__head">
+          <div>
+            <div class="receipt__kicker">Booking Receipt</div>
+            <div class="receipt__title">${movieTitle}</div>
+          </div>
+        </div>
+        <div class="receipt__lines">
+          ${b.show.theatre ? `<div class="receipt__row"><span>Theatre</span><span>${b.show.theatre}</span></div>` : ""}
+          ${showMeta ? `<div class="receipt__row"><span>Showtime</span><span>${showMeta}</span></div>` : ""}
+          <div class="receipt__row"><span>Seats</span><span>${b.seats.join(", ")}</span></div>
+          ${foodSummary ? `<div class="receipt__row"><span>Concessions</span><span>${foodSummary}</span></div>` : ""}
+        </div>
+        <hr>
+        <div class="receipt__lines" style="margin-top:0;">
+          <div class="receipt__row"><span>Account</span><span>${accountInfo.name}</span></div>
+          <div class="receipt__row"><span>Email</span><span>${accountInfo.email}</span></div>
+        </div>
+        <hr>
+        <div class="receipt__total">
+          <span>Total</span>
+          <span>${rp(grandTotal)}</span>
+        </div>`;
+
+      const payBtn = $("#pay-btn");
+      payBtn.textContent = "Pay " + rp(grandTotal);
+
+      $("#methods").addEventListener("change", () => {
+        payBtn.disabled = !document.querySelector("input[name=method]:checked");
+      });
+
+      payBtn.addEventListener("click", () => {
+        const selected = document.querySelector("input[name=method]:checked");
+        if (!selected) return;
+
+        b.contactName = accountInfo.name;
+        b.contactEmail = accountInfo.email === "-" ? "" : accountInfo.email;
+        b.pay = selected.value;
+        b.ref = "CX" + Math.random().toString(36).slice(2, 7).toUpperCase();
+        b.total = grandTotal;
+        saveBooking(b);
+
+        const list = getTickets();
+        list.unshift({
+          title: movieTitle,
+          when: [b.show.date, b.show.time].filter(Boolean).join(" · "),
+          seats: b.seats.join(", "),
+          food: foodSummary,
+          ref: b.ref,
+          total: grandTotal,
+          pay: b.pay,
+        });
+        saveTickets(list);
+
+        location.href = "/confirmation";
+      });
+    }
+
+    initPaymentPage();
+  </script>
+</body>
+</html>
