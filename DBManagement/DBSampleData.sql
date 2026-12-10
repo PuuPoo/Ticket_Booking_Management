@@ -216,13 +216,35 @@ insert into Ticket (customerID, showtimeID, showtimeSeatID) values
 
 
 -- Concession_Type
-insert into Concession_Type (concessionName, price) values
-    ('Small Popcorn',        5.50),
-    ('Large Popcorn',        7.50),
-    ('Soft Drink',           4.50),
-    ('Nachos',               6.00),
-    ('Candy',                3.50),
-    ('Hot Dog',              6.50);
+insert into Concession_Type (concessionName, price, type) values
+
+    -- Snacks
+    ('Small Popcorn',         35000.00, 'SNACK'),
+    ('Medium Popcorn',        42000.00, 'SNACK'),
+    ('Large Popcorn',         50000.00, 'SNACK'),
+    ('Caramel Popcorn',       48000.00, 'SNACK'),
+    ('Cheese Popcorn',        48000.00, 'SNACK'),
+    ('Nachos',                45000.00, 'SNACK'),
+    ('Cheesy Fries',          38000.00, 'SNACK'),
+    ('Candy',                 22000.00, 'SNACK'),
+    ('Hot Dog',               42000.00, 'SNACK'),
+    ('Crispy Chicken Bites',  40000.00, 'SNACK'),
+
+    -- Drinks
+    ('Soft Drink',            25000.00, 'DRINK'),
+    ('Large Soft Drink',      32000.00, 'DRINK'),
+    ('Iced Lemon Tea',        24000.00, 'DRINK'),
+    ('Iced Lychee Tea',       26000.00, 'DRINK'),
+    ('Mineral Water',         15000.00, 'DRINK'),
+    ('Iced Americano',        28000.00, 'DRINK'),
+
+    -- Combos
+    ('Solo Popcorn & Soft Drink',                 62000.00,   'COMBO'),
+    ('Large Popcorn & Large Soft Drink',          75000.00,   'COMBO'),
+    ('Nachos & Soft Drink',                       65000.00,   'COMBO'),
+    ('Hot Dog & Soft Drink',                      62000.00,   'COMBO'),
+    ('Cheesy Fries & Iced Lemon Tea ',            58000.00,   'COMBO'),
+    ('Couple Sharing Popcorn & 2 Soft Drinks',    115000.00,  'COMBO');
 
 
 

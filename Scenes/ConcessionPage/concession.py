@@ -21,9 +21,45 @@ def openConcessionPage(app: FastAPI, connection: DBFunctions):
 
 #---------------------------------------------------------------------------------------------------------------------------------------------------------
 
-    @app.get("/concession", response_class = HTMLResponse)
+    @app.get("/concessions", response_class = HTMLResponse)
     def getConcessionPage(request: Request):
         return concessionsTemplate.TemplateResponse(request = request, name = "ConcessionPage.html")
 
 
 #---------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+    #Gets the concessions from the database
+    @app.get("/api/concessions")
+    def get_concessions():
+
+        cursor = connection.cursor(pymysql.cursors.DictCursor)
+
+        try:
+            cursor.execute(
+                """
+                select concessionTypeID, concessionName, price, type
+                from Concession_Type 
+                """
+            )
+
+            concessions = cursor.fetchall()
+
+            return[
+                {
+                    "concessionTypeID": concession["concessionTypeID"],
+                    "concessionName": concession["concessionName"],
+                    "price": concession["price"],
+                    "type": concession["type"]
+                }
+                for concession in concessions
+            ]
+
+
+        
+        except Exception as e:
+            raise HTTPException(status_code = 500, detail = str(e))
+
+
+        finally:
+            cursor.close()

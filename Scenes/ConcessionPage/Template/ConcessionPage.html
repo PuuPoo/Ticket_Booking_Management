@@ -127,7 +127,7 @@
       <header class="bar"><button class="link" data-back>← Back</button><h2>Concessions</h2></header>
       <div class="pad">
         <p class="meta" id="f-sub"></p>
-        <div id="f-list"></div>
+        <div id="f-list"><p class="meta">Loading concessions...</p></div>
       </div>
       <footer class="foot">
         <div><p class="meta">Tickets: <span id="f-tix"></span></p><p class="total" id="f-total"></p></div>
@@ -143,53 +143,54 @@
     const getBooking = () => JSON.parse(sessionStorage.getItem("cinevi-booking") || "{}");
     const saveBooking = (b) => sessionStorage.setItem("cinevi-booking", JSON.stringify(b));
 
-    const foods =
-      typeof window.foods !== "undefined" && Array.isArray(window.foods)
-        ? window.foods
-        : [
-            [
-              "Popcorn",
-              [
-                ["Classic Salted Popcorn", 45000],
-                ["Caramel Popcorn", 50000],
-                ["Cheese Popcorn", 50000],
-              ],
-            ],
-            [
-              "Drinks & Combos",
-              [
-                ["Iced Lemon Tea", 28000],
-                ["Mineral Water", 18000],
-                ["Solo Combo (Popcorn + Drink)", 68000],
-              ],
-            ],
-          ];
+    const TYPE_LABELS = {
+      SNACK: "Snacks",
+      DRINK: "Drinks",
+      COMBO: "Combos",
+    };
 
-    const moviesList =
-      typeof window.movies !== "undefined" && Array.isArray(window.movies)
-        ? window.movies
-        : [];
+    let concessionSections = [];
+    const priceByName = new Map();
+    const idByName = new Map();
+
+    function groupConcessions(rows) {
+      const grouped = new Map();
+
+      rows.forEach((row) => {
+        const name = String(row.concessionName || "").trim();
+        if (!name) return;
+
+        const price = Number(row.price) || 0;
+        const rawType = String(row.type || "SNACK").toUpperCase();
+        const heading = TYPE_LABELS[rawType] || rawType;
+
+        priceByName.set(name, price);
+        if (row.concessionTypeID != null) {
+          idByName.set(name, row.concessionTypeID);
+        }
+
+        if (!grouped.has(heading)) {
+          grouped.set(heading, []);
+        }
+        grouped.get(heading).push([name, price]);
+      });
+
+      return Array.from(grouped.entries());
+    }
 
     function ticketPrice(b) {
-      if (typeof window.ticketPrice === "function") return window.ticketPrice(b);
       const unitPrice = Number(b.show?.price ?? 75000);
       return (b.seats?.length || 0) * unitPrice;
     }
 
     function foodPrice(b) {
-      if (typeof window.foodPrice === "function") return window.foodPrice(b);
-      const priceMap = new Map();
-      foods.forEach(([, list]) => {
-        list.forEach(([name, price]) => priceMap.set(name, Number(price) || 0));
-      });
       return Object.entries(b.food || {}).reduce(
-        (sum, [name, qty]) => sum + (priceMap.get(name) || 0) * (Number(qty) || 0),
+        (sum, [name, qty]) => sum + (priceByName.get(name) || 0) * (Number(qty) || 0),
         0
       );
     }
 
     function totalPrice(b) {
-      if (typeof window.total === "function") return window.total(b);
       return ticketPrice(b) + foodPrice(b);
     }
 
@@ -221,6 +222,18 @@
       $("#user-initial").textContent = initial;
     }
 
+    async function loadConcessions() {
+      const res = await fetch("/api/concessions");
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const rows = await res.json();
+      if (!Array.isArray(rows)) {
+        throw new Error("Invalid concessions response");
+      }
+      concessionSections = groupConcessions(rows);
+    }
+
     async function initFoodPage() {
       await loadUser();
 
@@ -231,33 +244,35 @@
       }
 
       b.food = b.food && typeof b.food === "object" ? b.food : {};
-
-      const matchedMovie =
-        typeof b.movie === "string"
-          ? b.movie
-          : moviesList.find((x) => x.id === b.movie)?.title || "Selected Movie";
+      b.foodIds = b.foodIds && typeof b.foodIds === "object" ? b.foodIds : {};
 
       function render() {
-        $("#f-sub").textContent = `${matchedMovie} · ${b.seats.length} seat${b.seats.length > 1 ? "s" : ""}`;
-        $("#f-list").innerHTML = foods
-          .map(
-            ([cat, list]) =>
-              `<h3 class="label">${cat}</h3>` +
-              list
-                .map(
-                  ([n, p]) => `
+        $("#f-sub").textContent = `${b.movie} · ${b.seats.length} seat${b.seats.length > 1 ? "s" : ""}`;
+
+        if (!concessionSections.length) {
+          $("#f-list").innerHTML = `<p class="meta">No concessions available right now.</p>`;
+        } else {
+          $("#f-list").innerHTML = concessionSections
+            .map(
+              ([cat, list]) =>
+                `<h3 class="label">${cat}</h3>` +
+                list
+                  .map(
+                    ([n, p]) => `
       <div class="item">
         <div>${n}<p class="meta">${rp(p)}</p></div>
         <div class="step">
-          <button data-f="${n}" data-d="-1" aria-label="Remove one">−</button>
+          <button type="button" data-f="${n}" data-d="-1" aria-label="Remove one">−</button>
           <span>${b.food[n] || 0}</span>
-          <button data-f="${n}" data-d="1" aria-label="Add one">+</button>
+          <button type="button" data-f="${n}" data-d="1" aria-label="Add one">+</button>
         </div>
       </div>`
-                )
-                .join("")
-          )
-          .join("");
+                  )
+                  .join("")
+            )
+            .join("");
+        }
+
         $("#f-tix").textContent = rp(ticketPrice(b));
         $("#f-total").textContent = rp(totalPrice(b));
       }
@@ -265,16 +280,31 @@
       $("#f-list").addEventListener("click", (e) => {
         const t = e.target.closest("[data-f]");
         if (!t) return;
-        b.food[t.dataset.f] = Math.max(0, (b.food[t.dataset.f] || 0) + Number(t.dataset.d));
+
+        const itemName = t.dataset.f;
+        const nextQty = Math.max(0, (b.food[itemName] || 0) + Number(t.dataset.d));
+        b.food[itemName] = nextQty;
+
+        if (idByName.has(itemName)) {
+          b.foodIds[idByName.get(itemName)] = nextQty;
+        }
+
         saveBooking(b);
         render();
       });
 
-      render();
+      try {
+        await loadConcessions();
+        render();
+      } catch (_) {
+        $("#f-sub").textContent = `${b.movie} · ${b.seats.length} seat${b.seats.length > 1 ? "s" : ""}`;
+        $("#f-list").innerHTML = `<p class="meta">Could not load concessions. Please refresh and try again.</p>`;
+        $("#f-tix").textContent = rp(ticketPrice(b));
+        $("#f-total").textContent = rp(totalPrice(b));
+      }
     }
 
     initFoodPage();
   </script>
 </body>
 </html>
-

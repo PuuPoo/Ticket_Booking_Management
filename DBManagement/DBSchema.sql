@@ -174,7 +174,8 @@ create table Ticket(
 create table Concession_Type(
     concessionTypeID            int auto_increment primary key,
     concessionName              varchar(255) not null unique,
-    price                       decimal(10, 2) not null
+    price                       decimal(10, 2) not null,
+    type                        enum('SNACK', 'DRINK', 'COMBO') not null
 );
 
 
