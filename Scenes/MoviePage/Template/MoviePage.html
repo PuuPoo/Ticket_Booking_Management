@@ -131,7 +131,9 @@
     .desc { margin: 12px 0 18px; color: var(--muted); line-height: 1.5; }
 
     /* ---------- Showtime rows ---------- */
-    .row { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .row:first-child { padding-top: 0; }
+    .row:last-child { padding-bottom: 0; border-bottom: 0; }
     .right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
   </style>
 </head>
@@ -273,6 +275,18 @@
       return fallbackShows;
     }
 
+    function groupShowsByTheatre(shows) {
+      const groups = new Map();
+      shows.forEach((show, index) => {
+        const locationName = show.theatre || "CineVI Theatre";
+        if (!groups.has(locationName)) {
+          groups.set(locationName, []);
+        }
+        groups.get(locationName).push({ show, index });
+      });
+      return Array.from(groups.entries());
+    }
+
     async function initMoviePage() {
       await loadUser();
       const m = await loadSelectedMovie();
@@ -301,20 +315,36 @@
       if (!isShowing) return;
 
       const shows = await loadShowtimes(m.title);
+      const groupedShows = groupShowsByTheatre(shows);
 
-      $("#m-shows").innerHTML = shows
+      $("#m-shows").innerHTML = groupedShows
         .map(
-          (s, i) => `
-          <div class="box row">
-            <div>
-              <b>${s.time}${s.endTime ? " - " + s.endTime : ""} · ${s.type}</b>
-              <p class="meta">${s.theatre}${s.date ? " · " + s.date : ""}</p>
+          ([locationName, items], groupIdx) => `
+          <details class="box" ${groupIdx === 0 ? "open" : ""}>
+            <summary>
+              <div>
+                <b>${locationName}</b>
+                <p class="meta">${items.length} showtime${items.length === 1 ? "" : "s"}</p>
+              </div>
+            </summary>
+            <div class="box__body">
+              ${items
+                .map(
+                  ({ show: s, index: i }) => `
+                  <div class="row">
+                    <div>
+                      <b>${s.time}${s.endTime ? " - " + s.endTime : ""} · ${s.type}</b>
+                      ${s.date ? `<p class="meta">${s.date}</p>` : ""}
+                    </div>
+                    <div class="right">
+                      <span class="meta">${rp(s.price)}</span>
+                      <a class="btn btn--sm" href="/seats" data-show="${i}">Book</a>
+                    </div>
+                  </div>`
+                )
+                .join("")}
             </div>
-            <div class="right">
-              <span class="meta">${rp(s.price)}</span>
-              <a class="btn btn--sm" href="/seats" data-show="${i}">Book</a>
-            </div>
-          </div>`
+          </details>`
         )
         .join("");
 
@@ -340,7 +370,7 @@
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              showtimeID: chosen.raw?.showtimeID ?? chosen.raw?.showtimeID ?? null,
+              showtimeID: chosen.raw?.showtimeID ?? null,
               address: chosen.theatre,
               screenName: chosen.type,
               startTime: chosen.raw?.startTime ?? `${chosen.date} ${chosen.time}:00`,
