@@ -51,9 +51,11 @@ def openTicketConfirmationPage(app: FastAPI, connection: DBFunctions):
             customerInformation = cursor.fetchone()
             customerID = customerInformation["customerID"]
 
+            #Deduplicated seats while preserving order so duplicate seat params do not double-book
+            uniqueSeats = list(dict.fromkeys(seats))
 
             #This will commit the showtime seat information
-            for seat in seats:
+            for seat in uniqueSeats:
                 cursor.execute(
                     """
                     insert into Showtime_Seat (showtimeID, customerID, seatCode, status, holdExpires) 
@@ -71,7 +73,7 @@ def openTicketConfirmationPage(app: FastAPI, connection: DBFunctions):
 
             ticketIDs = []
             #Inserts the ticket information into the DB
-            for seat in seats:
+            for seat in uniqueSeats:
 
                 cursor.execute(
                     """
@@ -148,7 +150,7 @@ def openTicketConfirmationPage(app: FastAPI, connection: DBFunctions):
                 "status": "ok",
                 "customerID": customerID,
                 "showtimeID": showtimeID,
-                "seats": seats,
+                "seats": uniqueSeats,
                 "ticketIDs": ticketIDs,
                 "payment": payment,
             }

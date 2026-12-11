@@ -83,41 +83,14 @@
     .input:focus { outline: none; border-color: var(--accent); }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-    /* ---------- Banner ---------- */
-    .banner {
-        position: relative; display: flex; align-items: flex-end; height: 190px;
-        background-size: cover; background-position: center;
-    }
-    .banner::before { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(15, 15, 15, 0.85), transparent 70%); }
-    .banner--detail::before { display: none; }
-    .banner__info { position: relative; padding: 16px 20px; }
-    .banner__info h2 { margin: 2px 0 10px; font-size: 1.125rem; }
-    .dots { position: absolute; right: 16px; bottom: 12px; display: flex; gap: 5px; }
-    .dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, 0.45); cursor: pointer; }
-    .dots i.is-on { background: var(--accent); }
-    .round {
-        position: absolute; top: 14px; left: 14px; width: 32px; height: 32px;
-        border: 0; border-radius: 50%; background: rgba(15, 15, 15, 0.75); color: #fff;
-        }
-
     /* ---------- Boxes & accordions ---------- */
     .box { margin-bottom: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
-    .sum { padding: 14px 16px; }
     .box summary { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; list-style: none; cursor: pointer; }
     .box summary::-webkit-details-marker { display: none; }
     .box summary::after { content: "▼"; font-size: 0.625rem; color: var(--muted); }
     .box[open] summary::after { content: "▲"; }
     .box[open] summary { border-bottom: 1px solid var(--border); }
     .box__body { padding: 12px 16px; font-size: 0.8125rem; line-height: 1.7; color: var(--muted); }
-
-    /* ---------- Sub-page header & footer bars ---------- */
-    .bar { display: flex; align-items: center; gap: 12px; padding: 14px 20px; background: var(--surface); border-bottom: 1px solid var(--border); }
-    .bar h2 { font-size: 0.9375rem; font-weight: 500; }
-    .link { padding: 0; border: 0; background: none; color: var(--muted); }
-    .link:hover { color: var(--text); }
-    .foot { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 24px; padding: 14px 20px; background: var(--surface); }
-    .foot[hidden] { display: none; }
-    .total { font-size: 1rem; font-weight: 600; color: var(--accent); }
 
     /* ---------- Top bar user button ---------- */
     button.nav__user { padding: 0; background: none; border: 0; }
@@ -126,8 +99,6 @@
     @media (max-width: 480px) {
         .pad { padding: 16px; }
     }
-
-    /* Tickets page (accordion styles are in base.css) */
 
     /* ---------- Barcode ---------- */
     .barcode { display: block; margin: 12px auto 0; }
@@ -141,87 +112,200 @@
         <a class="nav__link" href="home">Home</a>
         <a class="nav__link is-active" href="tickets">Tickets</a>
         <a class="nav__link" href="theatres">Theatres</a>
-        <button class="nav__user" id="logout" title="Log out"><span class="avatar" id="user-initial"></span><span id="user-name"></span>
+        <button class="nav__user" id="logout" title="Log out">
+            <span class="avatar" id="user-initial"></span>
+            <span id="user-name"></span>
+        </button>
     </nav>
 
     <div class="page">
-    <main class="pad">
-        <div id="ticket-list"></div>
-    </main>
+        <main class="pad">
+            <div id="ticket-list"></div>
+        </main>
     </div>
 
     <script>
-    /* Shared by every page: mock data, helper functions, booking state */
-
     const demoTickets = [
-        { title: "Echoes of Tomorrow", when: "2026-09-21 · 10:00", seats: "C-5, C-6", ref: "CXDEMO1", total: 295000, pay: "GoPay" },
-        { title: "The Last Garden",    when: "2026-09-21 · 14:00", seats: "E-3",      ref: "CXDEMO2", total: 75000,  pay: "OVO" },
+        { title: "Echoes of Tomorrow", when: "2026-09-21 · 10:00", seats: "C-5, C-6", concessions: "Popcorn (Rp 45.000)", ref: "CXDEMO1", total: 295000, pay: "GoPay", address: "" },
+        { title: "The Last Garden",    when: "2026-09-21 · 14:00", seats: "E-3",      concessions: "",                    ref: "CXDEMO2", total: 75000,  pay: "OVO",   address: "" },
     ];
 
     /* ---------- Helpers ---------- */
     const $ = (sel) => document.querySelector(sel);
-    const rp = (n) => "Rp " + n.toLocaleString("id-ID");
+    const rp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
 
-    // Gradient fallback since external assets/ directory was removed
-    const bg = (m) => `linear-gradient(135deg, ${m.color}, #0f0f0f)`;
-
-    const barcode = (ref) => {
-        let x = 0, bars = "";
-        for (let i = 0; i < 64; i++) {
-        const w = 1 + ((ref.charCodeAt(i % ref.length) * (i + 7)) % 3);
-        if (i % 2 === 0) bars += `<rect x="${x}" width="${w}" height="52"/>`;
-        x += w;
+    // // // Format concession items with name and price
+    const formatConcessions = (raw) => {
+        if (!raw) return "";
+        if (Array.isArray(raw)) {
+            return raw
+                .map((item) => {
+                    if (typeof item === "string") return item.trim();
+                    if (item && typeof item === "object") {
+                        const name = item.concessionName || item.name || "";
+                        const qty = Number(item.quantity ?? item.qty ?? 1);
+                        const price = item.price ?? item.totalPrice ?? item.lineTotal;
+                        if (!name) return "";
+                        const qtyLabel = qty > 1 ? ` ×${qty}` : "";
+                        const priceLabel = price != null && price !== "" ? ` (${rp(price)})` : "";
+                        return `${name}${qtyLabel}${priceLabel}`;
+                    }
+                    return "";
+                })
+                .filter(Boolean)
+                .join(", ");
         }
-        return `<svg class="barcode" viewBox="0 0 ${x} 52" preserveAspectRatio="none" width="268" height="52" fill="#e8e8e8">${bars}</svg><p class="code">${ref}</p>`;
+        if (typeof raw === "object") {
+            return Object.entries(raw)
+                .filter(([, val]) => (typeof val === "object" ? Number(val?.qty ?? val?.quantity ?? 0) > 0 : Number(val) > 0))
+                .map(([name, val]) => {
+                    if (typeof val === "object" && val !== null) {
+                        const qty = Number(val.qty ?? val.quantity ?? 1);
+                        const price = val.price ?? val.totalPrice ?? val.lineTotal;
+                        const qtyLabel = qty > 1 ? ` ×${qty}` : "";
+                        const priceLabel = price != null && price !== "" ? ` (${rp(price)})` : "";
+                        return `${name}${qtyLabel}${priceLabel}`;
+                    }
+                    return `${name} ×${Number(val)}`;
+                })
+                .join(", ");
+        }
+        return String(raw).trim();
     };
 
-    /* ---------- Current booking (kept in sessionStorage between pages) ---------- */
-    const getBooking = () => JSON.parse(sessionStorage.getItem("cinevi-booking") || "{}");
-    const saveBooking = (b) => sessionStorage.setItem("cinevi-booking", JSON.stringify(b));
+    const barcode = (ref) => {
+        const safeRef = String(ref || "CINEVI");
+        let x = 0, bars = "";
+        for (let i = 0; i < 64; i++) {
+            const w = 1 + ((safeRef.charCodeAt(i % safeRef.length) * (i + 7)) % 3);
+            if (i % 2 === 0) bars += `<rect x="${x}" width="${w}" height="52"/>`;
+            x += w;
+        }
+        return `<svg class="barcode" viewBox="0 0 ${x} 52" preserveAspectRatio="none" width="268" height="52" fill="#e8e8e8">${bars}</svg><p class="code">${safeRef}</p>`;
+    };
 
-    const ticketPrice = (b) => b.seats.length * b.show.price;
-    const foodPrice = (b) => foods.flatMap(([, list]) => list).reduce((sum, [n, p]) => sum + p * (b.food[n] || 0), 0);
-    const total = (b) => ticketPrice(b) + foodPrice(b);
+    const renderTickets = (items) => {
+        const container = $("#ticket-list");
+        if (!items || items.length === 0) {
+            container.innerHTML = `<div class="box"><div class="box__body">No tickets booked yet.</div></div>`;
+            return;
+        }
 
-    /* ---------- Purchased tickets (kept in localStorage) ---------- */
-    const getTickets = () => JSON.parse(localStorage.getItem("cinevi-tickets") || "null") || demoTickets;
-    const saveTickets = (list) => localStorage.setItem("cinevi-tickets", JSON.stringify(list));
+        container.innerHTML = items.map((t, i) => `
+            <details class="box" name="ticket" ${i === 0 ? "open" : ""}>
+                <summary>
+                    <div>
+                        <b>${t.title}</b>
+                        <p class="meta">${t.when} · ${t.seats}</p>
+                    </div>
+                </summary>
+                <div class="box__body">
+                    ${t.address ? `Theatre: <span class="mono">${t.address}</span><br>` : ""}
+                    ${/* // // Show concession name and price when present */ ""}
+                    ${t.concessions ? `Concessions: <span class="mono">${t.concessions}</span><br>` : ""}
+                    Ref: <span class="mono">${t.ref}</span><br>
+                    Paid: ${rp(t.total)}${t.pay ? ` via ${t.pay}` : ""}
+                    ${barcode(t.ref)}
+                </div>
+            </details>
+        `).join("");
+    };
 
-    /* ---------- Shared button handlers ---------- */
+    const normalizeBookings = (apiData, customerID) => {
+        const rawBookings = Array.isArray(apiData?.bookings) ? apiData.bookings : [];
+        return rawBookings.map((b, idx) => {
+            const whenParts = [b.date, b.time].filter(Boolean);
+            const seatText = Array.isArray(b.seats) && b.seats.length > 0
+                ? b.seats.join(", ")
+                : "No seat assigned";
+            const ref = `CV-${customerID || "USR"}-${b.showtimeID || idx + 1}`;
+            // // // Extract concession name and price from booking
+            const concessionsText = formatConcessions(b.concessions ?? b.food);
+
+            return {
+                title: b.movieName || "Untitled Movie",
+                when: whenParts.join(" · "),
+                seats: seatText,
+                // // // Include formatted concessions in ticket item
+                concessions: concessionsText,
+                ref,
+                total: Number(b.totalPaid || 0),
+                pay: "",
+                address: b.address || "",
+            };
+        });
+    };
+
+    const getContactEmail = (profile) => {
+        const params = new URLSearchParams(window.location.search);
+        return (
+            params.get("contactEmail") ||
+            profile?.contactEmail ||
+            profile?.email ||
+            sessionStorage.getItem("cinevi-email") ||
+            localStorage.getItem("cinevi-email") ||
+            ""
+        );
+    };
+
+    async function loadTickets(contactEmail) {
+        if (!contactEmail) {
+            renderTickets(demoTickets);
+            return;
+        }
+
+        try {
+            const res = await fetch(`/api/Show-Tickets?contactEmail=${encodeURIComponent(contactEmail)}`);
+            if (!res.ok) {
+                renderTickets(demoTickets);
+                return;
+            }
+
+            const data = await res.json();
+            if (!Array.isArray(data.bookings) || data.bookings.length === 0) {
+                renderTickets([]);
+                return;
+            }
+
+            renderTickets(normalizeBookings(data, data.customerID));
+        } catch {
+            renderTickets(demoTickets);
+        }
+    }
+
+    async function initPage() {
+        let profile = null;
+        try {
+            const res = await fetch("/api/home");
+            if (res.ok) {
+                const data = await res.json();
+                profile = Array.isArray(data) ? data[0] : data;
+            }
+        } catch {
+            profile = null;
+        }
+
+        const name = profile?.customerName || "Guest";
+        const initial =
+            profile?.customerInitial ||
+            (profile?.customerName ? profile.customerName.trim()[0].toUpperCase() : "?");
+
+        $("#user-name").textContent = name;
+        $("#user-initial").textContent = initial;
+
+        const email = getContactEmail(profile);
+        if (email) {
+            sessionStorage.setItem("cinevi-email", email);
+        }
+
+        await loadTickets(email);
+    }
+
     $("#logout")?.addEventListener("click", () => {
         sessionStorage.clear();
     });
 
-    /* Tickets page: list of purchased tickets (newest first) */
-    $("#ticket-list").innerHTML = getTickets().map((t, i) => `
-        <details class="box" name="ticket" ${i === 0 ? "open" : ""}>
-        <summary><div><b>${t.title}</b><p class="meta">${t.when} · ${t.seats}</p></div></summary>
-        <div class="box__body">
-            Ref: <span class="mono">${t.ref}</span><br>
-            Paid: ${rp(t.total)} via ${t.pay}
-            ${barcode(t.ref)}
-        </div>
-        </details>`).join("");
-
-
-    async function loadUser() {
-    const res = await fetch("/api/home");
-    if (!res.ok) return;
-
-    const data = await res.json();
-    const profile = Array.isArray(data) ? data[0] : data;
-    if (!profile) return;
-
-    const name = profile.customerName || "Guest";
-    const initial =
-        profile.customerInitial ||
-        (profile.customerName ? profile.customerName.trim()[0].toUpperCase() : "?");
-
-    $("#user-name").textContent = name;
-    $("#user-initial").textContent = initial;
-    }
-
-    loadUser();
+    initPage();
     </script>
 </body>
 </html>

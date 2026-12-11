@@ -214,18 +214,15 @@
       const payment = b.pay || b.payment || "";
       const seats = Array.isArray(b.seats) ? b.seats : [];
       const foodIDs = extractFoodIDs(b);
+      const totalAmount = Number(b.total || totalPrice(b));
 
       if (!showtimeID || !contactEmail || !seats.length) return null;
-
-      const submittedKey = `cinevi-booked-${b.ref || `${showtimeID}-${seats.join(",")}`}`;
-      if (sessionStorage.getItem(submittedKey) === "1") {
-        return null;
-      }
 
       const params = new URLSearchParams({
         showtimeID: String(showtimeID),
         contactEmail,
         payment,
+        totalAmount: String(totalAmount),
       });
       seats.forEach((seat) => params.append("seats", seat));
       foodIDs.forEach((id) => params.append("foodIDs", String(id)));
@@ -237,7 +234,6 @@
         throw new Error(data.detail || `Booking API failed (${res.status})`);
       }
 
-      sessionStorage.setItem(submittedKey, "1");
       return data;
     }
 
