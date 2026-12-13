@@ -169,12 +169,6 @@
   </div>
 
   <script>
-    const fallbackShows = [
-      { time: "10:00", endTime: "12:10", type: "Standard", theatre: "CineMax Central", date: "2026-09-21", price: 75000 },
-      { time: "13:30", endTime: "15:40", type: "IMAX",     theatre: "CineMax Central", date: "2026-09-21", price: 125000 },
-      { time: "19:00", endTime: "21:10", type: "4DX",      theatre: "Galaxy Cineplex", date: "2026-09-21", price: 150000 },
-    ];
-
     const $ = (sel) => document.querySelector(sel);
     const rp = (n) => "Rp " + Math.round(Number(n) || 0).toLocaleString("id-ID");
 
@@ -251,12 +245,15 @@
         const res = await fetch(`/api/movie-showtime${query}`);
         if (res.ok) {
           const rows = await res.json();
-          if (Array.isArray(rows) && rows.length > 0) {
+          if (Array.isArray(rows)) {
             return rows.map((row) => {
               const start = splitDateTime(row.startTime);
               const end = splitDateTime(row.endTime);
               const base = Number(row.basePrice ?? 75000);
               const mult = Number(row.priceMultiplier ?? 1);
+              const capacity = Number(row.seatCapacity ?? 150);
+              const taken = Number(row.takenSeats ?? 0);
+              const availableSeats = Math.max(0, Number(row.availableSeats ?? (capacity - taken)));
 
               return {
                 date: row.date || start.date,
@@ -265,6 +262,7 @@
                 type: row.screenName || "Standard",
                 theatre: row.address || "CineVI Theatre",
                 price: row.price ?? base * mult,
+                availableSeats,
                 raw: row,
               };
             });
@@ -272,7 +270,7 @@
         }
       } catch (_) {}
 
-      return fallbackShows;
+      return [];
     }
 
     function groupShowsByTheatre(shows) {
@@ -315,6 +313,11 @@
       if (!isShowing) return;
 
       const shows = await loadShowtimes(m.title);
+      if (shows.length === 0) {
+        $("#m-shows").innerHTML = `<div class="box"><div class="box__body">No showtimes available.</div></div>`;
+        return;
+      }
+
       const groupedShows = groupShowsByTheatre(shows);
 
       $("#m-shows").innerHTML = groupedShows
@@ -329,19 +332,28 @@
             </summary>
             <div class="box__body">
               ${items
-                .map(
-                  ({ show: s, index: i }) => `
+                .map(({ show: s, index: i }) => {
+                  const seatsLeft = Number(s.availableSeats ?? 0);
+                  const isSoldOut = seatsLeft <= 0;
+                  const seatLabel = isSoldOut
+                    ? `<span class="gold">Sold out (0 seats left)</span>`
+                    : `${seatsLeft} seat${seatsLeft === 1 ? "" : "s"} left`;
+                  const actionBtn = isSoldOut
+                    ? `<button class="btn btn--sm" type="button" disabled>Sold Out</button>`
+                    : `<a class="btn btn--sm" href="/seats" data-show="${i}">Book</a>`;
+
+                  return `
                   <div class="row">
                     <div>
                       <b>${s.time}${s.endTime ? " - " + s.endTime : ""} · ${s.type}</b>
-                      ${s.date ? `<p class="meta">${s.date}</p>` : ""}
+                      <p class="meta">${s.date ? s.date + " · " : ""}${seatLabel}</p>
                     </div>
                     <div class="right">
                       <span class="meta">${rp(s.price)}</span>
-                      <a class="btn btn--sm" href="/seats" data-show="${i}">Book</a>
+                      ${actionBtn}
                     </div>
-                  </div>`
-                )
+                  </div>`;
+                })
                 .join("")}
             </div>
           </details>`
@@ -354,7 +366,7 @@
 
         e.preventDefault();
         const chosen = shows[Number(a.dataset.show)];
-        if (!chosen) return;
+        if (!chosen || Number(chosen.availableSeats ?? 0) <= 0) return;
 
         saveBooking({
           ...getBooking(),

@@ -98,7 +98,19 @@ def openMoviePage(app: FastAPI, connection: DBFunctions):
 
             cursor.execute(
                 """
-                select s.showtimeID, t.address, sct.theatreScreenName, sct.priceMultiplier, s.startTime, s.endTime, m.basePrice
+                select s.showtimeID, t.address, sct.theatreScreenName, sct.priceMultiplier, s.startTime, s.endTime, m.basePrice, st.seatCapacity,
+
+                
+                count(
+                    case
+                        when ss.status = 'BOOKED' or (ss.status = 'HELD' and ss.holdExpires > now())
+                        then ss.showtimeSeatID
+                    end
+                ) as takenSeats
+
+                
+
+
 
                 from showtime s
                     left join studio st on s.studioID = st.studioID
@@ -109,9 +121,11 @@ def openMoviePage(app: FastAPI, connection: DBFunctions):
 
                     left join movie m on s.movieID = m.movieID
 
+                    left join Showtime_Seat ss on ss.showtimeID = s.showtimeID
+
 
                     where m.movieID = %s
-                    group by s.showtimeID, t.address, sct.theatreScreenName, sct.priceMultiplier, s.startTime, s.endTime, m.basePrice
+                    group by s.showtimeID, t.address, sct.theatreScreenName, sct.priceMultiplier, s.startTime, s.endTime, m.basePrice, st.seatCapacity
                 """,
                 (movie["movieID"],)
             )
@@ -128,6 +142,9 @@ def openMoviePage(app: FastAPI, connection: DBFunctions):
                     "startTime": show["startTime"],
                     "endTime": show["endTime"],
                     "basePrice": show["basePrice"],
+                    "seatCapacity": int(show["seatCapacity"]),
+                    "takenSeats": int(show["takenSeats"] or 0),
+                    "availableSeats": max(0, int(show["seatCapacity"]) - int(show["takenSeats"] or 0),),
                 }
                 for show in shows
             ]

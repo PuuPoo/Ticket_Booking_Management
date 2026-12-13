@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Insert – CineVI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f0f0f;
+      --surface: #1a1a1a;
+      --border: #2a2a2a;
+      --text: #e8e8e8;
+      --muted: #8a8a8a;
+      --accent: #c8a96e;
+      --on-accent: #111;
+      --radius: 4px;
+      --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 var(--font); }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    h2, h3, p { margin: 0; }
+
+    .nav {
+      position: sticky; top: 0; z-index: 5;
+      display: flex; align-items: center; gap: 20px;
+      height: 52px; padding: 0 20px;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+    }
+    .nav__brand { margin-right: 4px; font-weight: 600; }
+    .nav__link {
+      display: flex; align-items: center; height: 100%;
+      font-size: 0.8125rem; color: var(--muted);
+      border-bottom: 2px solid transparent;
+    }
+    .nav__link:hover { color: var(--text); }
+    .nav__link.is-active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    .page { max-width: 720px; margin: 0 auto; }
+    .pad { padding: 20px 24px; }
+    .label {
+      margin: 24px 0 10px;
+      font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .pad > .label:first-child { margin-top: 4px; }
+    .meta { font-size: 0.8125rem; color: var(--muted); }
+
+    .box {
+      margin-bottom: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .box summary {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 16px; list-style: none; cursor: pointer; font-weight: 500;
+    }
+    .box summary::-webkit-details-marker { display: none; }
+    .box summary::after { content: "▼"; font-size: 0.625rem; color: var(--muted); }
+    .box[open] summary::after { content: "▲"; }
+    .box[open] summary { border-bottom: 1px solid var(--border); }
+    .box__body { padding: 14px 16px; }
+
+    .field { margin-bottom: 12px; }
+    .field label { display: block; margin-bottom: 5px; font-size: 0.8125rem; color: var(--muted); }
+    .input {
+      width: 100%; padding: 10px 12px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
+    }
+    .input:focus { outline: none; border-color: var(--accent); }
+    textarea.input { min-height: 76px; resize: vertical; }
+
+    .checkbox-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .checkbox-row input { width: 16px; height: 16px; accent-color: var(--accent); }
+
+    .btn {
+      display: inline-block; padding: 9px 18px; border: 0; border-radius: var(--radius);
+      background: var(--accent); color: var(--on-accent); font-weight: 500;
+      transition: filter 0.2s;
+    }
+    .btn:hover { filter: brightness(1.08); }
+
+    .status { margin-top: 10px; font-size: 0.8125rem; color: var(--muted); min-height: 18px; }
+    .status.is-ok { color: var(--accent); }
+    .status.is-err { color: #e0612a; }
+
+    @media (max-width: 480px) {
+      .pad { padding: 16px; }
+    }
+  </style>
+</head>
+<body data-app>
+
+  <nav class="nav">
+    <a class="nav__brand" href="/home">CineVI</a>
+    <a class="nav__link" href="/home">Home</a>
+    <a class="nav__link" href="/tickets">Tickets</a>
+    <a class="nav__link" href="/theatres">Theatres</a>
+    <a class="nav__link is-active" href="/admin">Admin</a>
+  </nav>
+
+  <div class="page">
+    <main class="pad">
+      <p class="label">Database Insert Forms</p>
+
+      <!-- Screen_Type -->
+      <details class="box" open>
+        <summary>Screen_Type</summary>
+        <div class="box__body">
+          <form data-table="Screen_Type" data-endpoint="/api/admin/insert/screen-type">
+            <div class="field">
+              <label for="st-name">theatreScreenName *</label>
+              <input class="input" id="st-name" name="theatreScreenName" type="text" maxlength="100" required placeholder="e.g. IMAX">
+            </div>
+            <div class="field">
+              <label for="st-mult">priceMultiplier *</label>
+              <input class="input" id="st-mult" name="priceMultiplier" type="number" step="0.01" min="0.01" max="9.99" required placeholder="e.g. 1.50">
+            </div>
+            <button class="btn" type="submit">Insert Screen_Type</button>
+            <p class="status" role="status"></p>
+          </form>
+        </div>
+      </details>
+
+      <!-- Theatre -->
+      <details class="box">
+        <summary>Theatre</summary>
+        <div class="box__body">
+          <form data-table="Theatre" data-endpoint="/api/admin/insert/theatre">
+            <div class="field">
+              <label for="th-name">theatreName *</label>
+              <input class="input" id="th-name" name="theatreName" type="text" maxlength="100" required placeholder="e.g. CineVI Grand Indonesia">
+            </div>
+            <div class="field">
+              <label for="th-addr">address *</label>
+              <input class="input" id="th-addr" name="address" type="text" maxlength="255" required placeholder="e.g. Jl. M.H. Thamrin No. 1">
+            </div>
+            <div class="field">
+              <label for="th-open">openTime *</label>
+              <input class="input" id="th-open" name="openTime" type="time" step="1" required>
+            </div>
+            <div class="field">
+              <label for="th-close">closeTime *</label>
+              <input class="input" id="th-close" name="closeTime" type="time" step="1" required>
+            </div>
+            <button class="btn" type="submit">Insert Theatre</button>
+            <p class="status" role="status"></p>
+          </form>
+        </div>
+      </details>
+
+      <!-- Studio -->
+      <details class="box">
+        <summary>Studio</summary>
+        <div class="box__body">
+          <form data-table="Studio" data-endpoint="/api/admin/insert/studio">
+            <div class="field">
+              <label for="sd-theatre">theatreID *</label>
+              <input class="input" id="sd-theatre" name="theatreID" type="number" min="1" required placeholder="e.g. 1">
+            </div>
+            <div class="field">
+              <label for="sd-screen">screenTypeID *</label>
+              <input class="input" id="sd-screen" name="screenTypeID" type="number" min="1" required placeholder="e.g. 1">
+            </div>
+            <div class="field">
+              <label for="sd-cap">seatCapacity *</label>
+              <input class="input" id="sd-cap" name="seatCapacity" type="number" min="1" required placeholder="e.g. 120">
+            </div>
+            <button class="btn" type="submit">Insert Studio</button>
+            <p class="status" role="status"></p>
+          </form>
+        </div>
+      </details>
+
+      <!-- Movie -->
+      <details class="box">
+        <summary>Movie</summary>
+        <div class="box__body">
+          <form data-table="Movie" data-endpoint="/api/admin/insert/movie">
+            <div class="field">
+              <label for="mv-title">title *</label>
+              <input class="input" id="mv-title" name="title" type="text" maxlength="100" required>
+            </div>
+            <div class="field">
+              <label for="mv-genre">genre *</label>
+              <input class="input" id="mv-genre" name="genre" type="text" maxlength="100" required placeholder="e.g. Sci-Fi">
+            </div>
+            <div class="field">
+              <label for="mv-dur">duration *</label>
+              <input class="input" id="mv-dur" name="duration" type="time" step="1" required>
+            </div>
+            <div class="field">
+              <label for="mv-rating">rating *</label>
+              <input class="input" id="mv-rating" name="rating" type="text" maxlength="20" required placeholder="e.g. PG-13">
+            </div>
+            <div class="field">
+              <label for="mv-price">basePrice *</label>
+              <input class="input" id="mv-price" name="basePrice" type="number" step="0.01" min="0" required placeholder="e.g. 75000.00">
+            </div>
+            <div class="checkbox-row">
+              <input id="mv-showing" name="showing" type="checkbox" value="1" checked>
+              <label for="mv-showing">showing (Now Showing)</label>
+            </div>
+            <div class="field">
+              <label for="mv-desc">description *</label>
+              <textarea class="input" id="mv-desc" name="description" maxlength="512" required></textarea>
+            </div>
+            <div class="field">
+              <label for="mv-poster">posterPath *</label>
+              <input class="input" id="mv-poster" name="posterPath" type="text" maxlength="256" required>
+            </div>
+            <div class="field">
+              <label for="mv-banner">bannerPath</label>
+              <input class="input" id="mv-banner" name="bannerPath" type="text" maxlength="256">
+            </div>
+            <button class="btn" type="submit">Insert Movie</button>
+            <p class="status" role="status"></p>
+          </form>
+        </div>
+      </details>
+
+      <!-- Showtime -->
+      <details class="box">
+        <summary>Showtime</summary>
+        <div class="box__body">
+          <form data-table="Showtime" data-endpoint="/api/admin/insert/showtime">
+            <div class="field">
+              <label for="sh-movie">movieID *</label>
+              <input class="input" id="sh-movie" name="movieID" type="number" min="1" required>
+            </div>
+            <div class="field">
+              <label for="sh-studio">studioID *</label>
+              <input class="input" id="sh-studio" name="studioID" type="number" min="1" required>
+            </div>
+            <div class="field">
+              <label for="sh-start">startTime *</label>
+              <input class="input" id="sh-start" name="startTime" type="datetime-local" step="1" required>
+            </div>
+            <div class="field">
+              <label for="sh-end">endTime *</label>
+              <input class="input" id="sh-end" name="endTime" type="datetime-local" step="1" required>
+            </div>
+            <button class="btn" type="submit">Insert Showtime</button>
+            <p class="status" role="status"></p>
+          </form>
+        </div>
+      </details>
+
+      <!-- Showtime_Seat -->
+      <details class="box">
+        <summary>Showtime_Seat</summary>
+        <div class="box__body">
+          <form data-table="Showtime_Seat" data-endpoint="/api/admin/insert/showtime-seat">
+            <div class="field">
+              <label for="ss-show">showtimeID *</label>
+              <input class="input" id="ss-show" name="showtimeID" type="number" min="1" required>
+            </div>
+            <div class="field">
+              <label for="ss-cust">customerID *</label>
+              <input class="input" id="ss-cust" name="customerID" type="number" min="1" required>
+            </div>
+            <div class="field">
+              <label for="ss-seat">seatCode *</label>
+              <input class="input" id="ss-seat" name="seatCode" type="text" maxlength="10" required placeholder="e.g. E-9">
+            </div>
+            <div class="field">
+              <label for="ss-status">status *</label>
+              <select class="input" id="ss-status" name="status" required>
+                <option value="HELD">HELD</option>
+                <option value="BOOKED">BOOKED</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ss-hold">holdExpires *</label>
+              <input class="input" id="ss-hold" name="holdExpires" type="datetime-local" step="1" required>
+            </div>
+            <button class="btn" type="submit">Insert Showtime_Seat</button>
+            <p class="status" role="status"></p>
+          </form>
+        </div>
+      </details>
+
+      <!-- Concession_Type -->
+      <details class="box">
+        <summary>Concession_Type</summary>
+        <div class="box__body">
+          <form data-table="Concession_Type" data-endpoint="/api/admin/insert/concession-type">
+            <div class="field">
+              <label for="ct-name">concessionName *</label>
+              <input class="input" id="ct-name" name="concessionName" type="text" maxlength="255" required>
+            </div>
+            <div class="field">
+              <label for="ct-price">price *</label>
+              <input class="input" id="ct-price" name="price" type="number" step="0.01" min="0" required>
+            </div>
+            <div class="field">
+              <label for="ct-type">type *</label>
+              <select class="input" id="ct-type" name="type" required>
+                <option value="SNACK">SNACK</option>
+                <option value="DRINK">DRINK</option>
+                <option value="COMBO">COMBO</option>
+              </select>
+            </div>
+            <button class="btn" type="submit">Insert Concession_Type</button>
+            <p class="status" role="status"></p>
+          </form>
+        </div>
+      </details>
+    </main>
+  </div>
+
+  <script>
+    const setStatus = (el, text, type = "") => {
+      el.textContent = text;
+      el.className = "status" + (type ? ` is-${type}` : "");
+    };
+
+    const serializeForm = (form) => {
+      const fd = new FormData(form);
+      const payload = {};
+
+      for (const [key, value] of fd.entries()) {
+        if (value === "") {
+          payload[key] = null;
+        } else if (form.elements[key]?.type === "number") {
+          payload[key] = Number(value);
+        } else {
+          payload[key] = value;
+        }
+      }
+
+      if (form.elements.showing) {
+        payload.showing = form.elements.showing.checked;
+      }
+
+      return payload;
+    };
+
+    document.querySelectorAll("form[data-endpoint]").forEach((form) => {
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const statusEl = form.querySelector(".status");
+        const endpoint = form.dataset.endpoint;
+        const table = form.dataset.table;
+        const payload = serializeForm(form);
+
+        setStatus(statusEl, `Inserting into ${table}...`);
+
+        try {
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json().catch(() => ({}));
+
+          if (!res.ok) {
+            setStatus(statusEl, data.detail || `Failed (${res.status})`, "err");
+            return;
+          }
+
+          setStatus(statusEl, data.message || `Inserted into ${table}.`, "ok");
+          form.reset();
+          if (form.elements.showing) form.elements.showing.checked = true;
+        } catch (err) {
+          setStatus(statusEl, err.message || "Network error", "err");
+        }
+      });
+    });
+  </script>
+</body>
+</html>

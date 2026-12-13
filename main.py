@@ -13,6 +13,7 @@ from Scenes.SeatsPage.seat import openSeatsPage
 from Scenes.ConcessionPage.concession import openConcessionPage
 from Scenes.PaymentPage.payment import openPaymentPage
 from Scenes.TicketConfirmationPage.ticketConfirmation import openTicketConfirmationPage
+from Scenes.AdminPage.admin import openAdminPage
 
 
 
@@ -57,6 +58,9 @@ openPaymentPage(app, connection)
 
 #Creates the path to the Ticket Confirmation Page
 openTicketConfirmationPage(app, connection)
+
+#Creates the path to the Admin Confirmation Page
+openAdminPage(app, connection)
 
 
 
