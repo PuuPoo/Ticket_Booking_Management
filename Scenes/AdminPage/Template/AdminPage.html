@@ -322,25 +322,22 @@
       el.className = "status" + (type ? ` is-${type}` : "");
     };
 
-    const serializeForm = (form) => {
+    // // // Build URLSearchParams so FastAPI Form(...) fields are sent as application/x-www-form-urlencoded
+    const buildFormBody = (form) => {
       const fd = new FormData(form);
-      const payload = {};
+      const params = new URLSearchParams();
 
       for (const [key, value] of fd.entries()) {
-        if (value === "") {
-          payload[key] = null;
-        } else if (form.elements[key]?.type === "number") {
-          payload[key] = Number(value);
-        } else {
-          payload[key] = value;
+        if (value !== "") {
+          params.append(key, value);
         }
       }
 
       if (form.elements.showing) {
-        payload.showing = form.elements.showing.checked;
+        params.set("showing", form.elements.showing.checked ? "true" : "false");
       }
 
-      return payload;
+      return params;
     };
 
     document.querySelectorAll("form[data-endpoint]").forEach((form) => {
@@ -349,15 +346,15 @@
         const statusEl = form.querySelector(".status");
         const endpoint = form.dataset.endpoint;
         const table = form.dataset.table;
-        const payload = serializeForm(form);
+        // // // Send URL-encoded form body instead of JSON
+        const body = buildFormBody(form);
 
         setStatus(statusEl, `Inserting into ${table}...`);
 
         try {
           const res = await fetch(endpoint, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload),
+            body,
           });
           const data = await res.json().catch(() => ({}));
 

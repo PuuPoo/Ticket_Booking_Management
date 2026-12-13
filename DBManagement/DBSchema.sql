@@ -85,6 +85,9 @@ create table Showtime(
     startTime           datetime not null,
     endTime             datetime not null,
 
+    constraint CHK_Showtime_TimeRange
+        check (endTime > startTime),
+
 
     constraint FK_Showtime_MovieID
         foreign key (movieID) references Movie(movieID),

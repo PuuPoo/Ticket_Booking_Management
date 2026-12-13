@@ -148,7 +148,7 @@ def openAdminPage(app: FastAPI, connection: DBFunctions):
         try:
             cursor.execute(
                 """
-                insert into Screen_Type (theatreName, address, openTime, closeTime)
+                insert into Theatre (theatreName, address, openTime, closeTime)
                 values (%s, %s, %s, %s)
                 """,
                 (theatreName, address, openTime, closeTime),
@@ -317,9 +317,27 @@ def openAdminPage(app: FastAPI, connection: DBFunctions):
         startTime: datetime = Form(...),
         endTime: datetime = Form(...),
     ):
+        if endTime <= startTime:
+            raise HTTPException(status_code=400, detail="endTime must be after startTime")
+        
         cursor = connection.cursor(pymysql.cursors.DictCursor)
 
+
         try:
+            cursor.execute(
+                """
+                select showtimeID, startTime, endTime
+                from Showtime
+                where studioID = %s and startTime < %s and endTime > %s
+                """,
+                (studioID, endTime, startTime),
+            )
+            conflict = cursor.fetchone()
+            if conflict:
+                raise HTTPException(status_code=409, detail=(f"Studio {studioID} already has showtime #{conflict['showtimeID']} "f"from {conflict['startTime']} to {conflict['endTime']}"),
+            )
+
+        
             cursor.execute(
                 """
                 insert into Showtime (movieID, studioID, startTime, endTime)
