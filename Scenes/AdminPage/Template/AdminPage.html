@@ -91,8 +91,28 @@
     .status.is-ok { color: var(--accent); }
     .status.is-err { color: #e0612a; }
 
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .report-card {
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    .report-card__val {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
     @media (max-width: 480px) {
       .pad { padding: 16px; }
+      .report-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -108,10 +128,50 @@
 
   <div class="page">
     <main class="pad">
+      <p class="label">Profit Report</p>
+
+      <!-- Generate Profit Report -->
+      <details class="box" open>
+        <summary>Generate Profit Report</summary>
+        <div class="box__body">
+          <form id="profit-report-form">
+            <div class="field">
+              <label for="rp-theatre">theatreID (optional if movieID is set)</label>
+              <input class="input" id="rp-theatre" name="theatreID" type="number" min="1" placeholder="e.g. 1">
+            </div>
+            <div class="field">
+              <label for="rp-movie">movieID (optional if theatreID is set)</label>
+              <input class="input" id="rp-movie" name="movieID" type="number" min="1" placeholder="e.g. 1">
+            </div>
+            <button class="btn" type="submit">Generate Report</button>
+            <p class="status" id="report-status" role="status"></p>
+          </form>
+
+          <div class="report-grid" id="report-output" hidden>
+            <div class="report-card">
+              <div class="meta">Tickets Sold</div>
+              <div class="report-card__val" id="rp-tickets">0</div>
+            </div>
+            <div class="report-card">
+              <div class="meta">Completed Payments (IDR)</div>
+              <div class="report-card__val" id="rp-payments">Rp 0</div>
+            </div>
+            <div class="report-card">
+              <div class="meta">Concessions Subtotal (IDR)</div>
+              <div class="report-card__val" id="rp-concessions">Rp 0</div>
+            </div>
+            <div class="report-card">
+              <div class="meta">Total Profit (IDR)</div>
+              <div class="report-card__val" id="rp-total">Rp 0</div>
+            </div>
+          </div>
+        </div>
+      </details>
+
       <p class="label">Database Insert Forms</p>
 
       <!-- Screen_Type -->
-      <details class="box" open>
+      <details class="box">
         <summary>Screen_Type</summary>
         <div class="box__body">
           <form data-table="Screen_Type" data-endpoint="/api/admin/insert/screen-type">
@@ -322,7 +382,14 @@
       el.className = "status" + (type ? ` is-${type}` : "");
     };
 
-    // // // Build URLSearchParams so FastAPI Form(...) fields are sent as application/x-www-form-urlencoded
+    const formatIDR = (value) =>
+      new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        maximumFractionDigits: 0,
+      }).format(Number(value) || 0);
+
+    // Build URLSearchParams so FastAPI Form(...) fields are sent as application/x-www-form-urlencoded
     const buildFormBody = (form) => {
       const fd = new FormData(form);
       const params = new URLSearchParams();
@@ -346,7 +413,6 @@
         const statusEl = form.querySelector(".status");
         const endpoint = form.dataset.endpoint;
         const table = form.dataset.table;
-        // // // Send URL-encoded form body instead of JSON
         const body = buildFormBody(form);
 
         setStatus(statusEl, `Inserting into ${table}...`);
@@ -370,6 +436,57 @@
           setStatus(statusEl, err.message || "Network error", "err");
         }
       });
+    });
+
+    // Profit Report handler
+    const reportForm = document.getElementById("profit-report-form");
+    const reportStatus = document.getElementById("report-status");
+    const reportOutput = document.getElementById("report-output");
+
+    reportForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const theatreVal = reportForm.elements.theatreID.value.trim();
+      const movieVal = reportForm.elements.movieID.value.trim();
+
+      if (!theatreVal && !movieVal) {
+        reportOutput.hidden = true;
+        setStatus(reportStatus, "Enter a theatreID, a movieID, or both.", "err");
+        return;
+      }
+
+      const params = new URLSearchParams();
+      if (theatreVal) params.set("theatreID", theatreVal);
+      if (movieVal) params.set("movieID", movieVal);
+
+      setStatus(reportStatus, "Generating report...");
+
+      try {
+        const res = await fetch(`/api/admin/report/profit?${params.toString()}`);
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          reportOutput.hidden = true;
+          setStatus(reportStatus, data.detail || `Report failed (${res.status})`, "err");
+          return;
+        }
+
+        document.getElementById("rp-tickets").textContent = data.ticketCount;
+        document.getElementById("rp-payments").textContent = formatIDR(data.paymentTotal);
+        document.getElementById("rp-concessions").textContent = formatIDR(data.concessionTotal);
+        document.getElementById("rp-total").textContent = formatIDR(data.totalProfit);
+        reportOutput.hidden = false;
+
+        const scope = [
+          theatreVal ? `Theatre #${theatreVal}` : null,
+          movieVal ? `Movie #${movieVal}` : null,
+        ].filter(Boolean).join(" + ");
+
+        setStatus(reportStatus, `Report ready for ${scope}.`, "ok");
+      } catch (err) {
+        reportOutput.hidden = true;
+        setStatus(reportStatus, err.message || "Network error", "err");
+      }
     });
   </script>
 </body>

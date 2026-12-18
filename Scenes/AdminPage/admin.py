@@ -466,3 +466,113 @@ def openAdminPage(app: FastAPI, connection: DBFunctions):
 
         finally:
             cursor.close()
+
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
+
+    @app.get("/api/admin/report/profit")
+    def getProfitReport(
+        theatreID: int | None = None,
+        movieID: int | None = None,
+    ):
+        if theatreID is None and movieID is None:
+            raise HTTPException(
+                status_code = 400,
+                detail="Provide at least one filter: theatreID, movieID, or both.",
+            )
+
+        cursor = connection.cursor(pymysql.cursors.DictCursor)
+
+        try:
+            where_clauses = ["1=1"]
+            params: list = []
+
+            if theatreID is not None:
+                where_clauses.append("th.theatreID = %s")
+                params.append(theatreID)
+
+            if movieID is not None:
+                where_clauses.append("m.movieID = %s")
+                params.append(movieID)
+
+            where_sql = " AND ".join(where_clauses)
+
+
+
+            cursor.execute(
+                f"""
+                select
+                    count(distinct t.ticketID) as ticketCount,
+                    coalesce(sum(pay.paymentTotal), 0) as paymentTotal
+                from Ticket t
+                join Showtime_Seat ss on t.showtimeSeatID = ss.showtimeSeatID
+                join Showtime st on ss.showtimeID = st.showtimeID
+                join Movie m on st.movieID = m.movieID
+                join Studio s on st.studioID = s.studioID
+                join Theatre th on s.theatreID = th.theatreID
+                join (
+                    select ticketID, sum(price) as paymentTotal
+                    from Payment
+                    where paymentStatus = 'Completed'
+                    group by ticketID
+                ) pay on pay.ticketID = t.ticketID
+                where {where_sql}
+                """,
+                params,
+            )
+            ticket_summary = cursor.fetchone() or {"ticketCount": 0, "paymentTotal": 0}
+
+
+
+
+            # Concession totals linked to tickets that have at least one completed payment
+            cursor.execute(
+                f"""
+                select
+                coalesce(sum(cp.quantity * ct.price), 0) as concessionTotal
+                from Concession_Purchase cp
+                join Concession_Type ct on cp.concessionTypeID = ct.concessionTypeID
+                join Ticket t on cp.ticketID = t.ticketID
+                join Showtime_Seat ss on t.showtimeSeatID = ss.showtimeSeatID
+                join Showtime st on ss.showtimeID = st.showtimeID
+                join Movie m on st.movieID = m.movieID
+                join Studio s on st.studioID = s.studioID
+                join Theatre th on s.theatreID = th.theatreID
+                where {where_sql}
+                    and exists (
+                        select 1
+                        from Payment p
+                        where p.ticketID = t.ticketID
+                        and p.paymentStatus = 'Completed'
+                )
+                """,
+                params,
+            )
+            concession_summary = cursor.fetchone() or {"concessionTotal": 0}
+
+            payment_total = float(ticket_summary["paymentTotal"] or 0)
+            concession_total = float(concession_summary["concessionTotal"] or 0)
+
+
+
+
+
+            return {
+                "status": "ok",
+                "filters": {"theatreID": theatreID, "movieID": movieID},
+                "ticketCount": int(ticket_summary["ticketCount"] or 0),
+                "paymentTotal": round(payment_total, 2),
+                "concessionTotal": round(concession_total, 2),
+                "totalProfit": round(payment_total + concession_total, 2),
+            }
+
+        except pymysql.Error as err:
+            raise HTTPException(status_code=500, detail=str(err))
+
+        finally:
+            cursor.close()

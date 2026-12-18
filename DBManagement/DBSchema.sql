@@ -88,7 +88,6 @@ create table Showtime(
     constraint CHK_Showtime_TimeRange
         check (endTime > startTime),
 
-
     constraint FK_Showtime_MovieID
         foreign key (movieID) references Movie(movieID),
 
@@ -125,7 +124,7 @@ create table Showtime_Seat(
     customerID          int not null,
     seatCode            varchar(10) not null,
     status              enum('HELD', 'BOOKED') not null default 'HELD',
-    holdExpires         datetime not null,
+    holdExpires         datetime null,
 
     -- Only allow 1 seat booking per showtime
     unique key UQ_Showtime_Seat (showtimeID, seatCode),
